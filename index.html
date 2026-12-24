@@ -177,8 +177,9 @@ if(e.note){hn.hidden=false;hn.textContent=e.note}
 }else{
 missing=true;
 rows=lastCats(h).map(function(r){return {c:r[0],ro:null,bb:null,t:r[3]}});
-var msg=e==="closed"?"The booking page shows this hotel as closed on "+fd($("cin").value)+". Check with the hotel before quoting.":"No stored rates for "+fd($("cin").value)+" at this hotel. Open the live link in step 2 and enter the BAR yourself. Categories listed are from the last stored date and may differ.";
-dn.hidden=false;dn.textContent=msg;hn.hidden=false;hn.textContent=msg}
+ var msg=e==="closed"?"The booking page shows this hotel as closed on "+fd($("cin").value)+". Check with the hotel before quoting.":"No stored rates for "+fd($("cin").value)+" at this hotel. Categories listed are from the last stored date and may differ.";
+ var available=Object.keys(h.d).filter(function(k){return h.d[k]&&h.d[k]!=="closed"&&Array.isArray(h.d[k].c)&&h.d[k].c.some(function(r){return Number(r[1])>0||Number(r[2])>0})}).sort();
+ dn.hidden=false;dn.innerHTML=esc(msg)+(available.length?"<br><button class='btn alt' type='button' id='useStoredDate'>Use saved rates from "+esc(fd(available[0]))+"</button>":"");hn.hidden=false;hn.textContent=msg}
 document.body.className=h.b=="T"?"trident":"";
 $("ttl").textContent="FIT Rate Desk · "+h.n;
 fillCats();drawRates();drawNights();$("live").href=liveUrl()}
@@ -276,6 +277,7 @@ function mail(id,to){if(!copyRich(id)){alert("Copy did not work. Press Ctrl+C, t
 $("qopen").onclick=function(){mail("qmail",$("gmail").value)};
 $("oopen").onclick=function(){mail("omail","occ@example.com")};
 $("copen").onclick=function(){mail("cmail",$("gmail").value)};
+$("dnote").onclick=function(e){if(e.target&&e.target.id==="useStoredDate"){var dates=Object.keys(cur().d).filter(function(k){var x=cur().d[k];return x&&x!=="closed"&&Array.isArray(x.c)&&x.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})}).sort();if(dates.length){$("cin").value=dates[0];$("cout").value=addDays(dates[0],1);loadRows();stale(1)}}};
 loadRows();gates();
 </script>
 </body>
