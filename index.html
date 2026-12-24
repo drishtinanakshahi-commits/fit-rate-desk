@@ -1,0 +1,293 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIT Rate Desk · FIT quoting workspace</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f2ed;--panel:#fff;--ink:#211d17;--mute:#71695e;--line:#e4dfd5;--acc:#86672c;--accsoft:#f3eddf;--ok:#2f6b3f;--warn:#8a5a00;--warnbg:#fbf0d9;--shadow:0 12px 30px rgba(49,38,18,.06);
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1e1b16;--ink:#efebe3;--mute:#a39b8d;--line:#38332a;--acc:#c9a55c;--accsoft:#2b2417;--ok:#7cc08d;--warn:#e6b85c;--warnbg:#2f2612}}
+body.trident{--acc:#a4262c;--accsoft:#f6e4e4}
+@media (prefers-color-scheme:dark){body.trident{--acc:#e0646a;--accsoft:#321a1b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Hanken Grotesk",system-ui,sans-serif}
+header{padding:25px max(20px,calc((100vw - 1120px)/2)) 22px;border-bottom:1px solid var(--line);background:var(--panel)}
+h1{font:600 38px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:-.02em}
+header p{margin:6px 0 0;color:var(--mute);max-width:72ch}
+main{max-width:1120px;margin:0 auto;padding:22px 20px 64px}
+.step{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
+.step.active{border-left-color:var(--acc)}.step.locked{opacity:.5;pointer-events:none}.step.done{border-left-color:var(--ok)}
+h2{font:600 24px/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+input,select,textarea{width:100%;margin-top:4px;padding:10px 11px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+textarea{min-height:200px;line-height:1.5;resize:vertical}
+.tw{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--accsoft);font-weight:600}td.n,th.n{text-align:right}
+td input{margin:0;padding:6px 8px}
+.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:600 14px "Hanken Grotesk",sans-serif;cursor:pointer;margin:12px 8px 0 0;text-decoration:none;transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.gate{display:flex;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--accsoft);border-radius:4px;font-size:14px}
+.gate input{width:auto;margin:0}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.banner{margin-top:12px;padding:10px 12px;background:var(--warnbg);color:var(--warn);border-radius:4px;font-size:13px}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accsoft);white-space:nowrap}
+.tag.w{background:var(--warnbg);color:var(--warn)}
+.sel td{font-weight:600}
+.mail{margin-top:4px;padding:14px;background:#fff;color:#1d1a16;border:1px solid var(--line);border-radius:4px;overflow-x:auto;font:14px/1.5 Arial,sans-serif}
+.mail:focus{outline:2px solid var(--acc)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.hero-copy{max-width:790px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;color:var(--acc)}
+
+@media(max-width:650px){header{padding:22px 18px}.hero{display:block}h1{font-size:33px}main{padding:14px 12px 44px}.step{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><span class="tag">Rates require live review</span></div></header>
+<main>
+<section class="step active" id="s1">
+<h2>1. Enquiry</h2><p class="sub">Details from the guest’s email or call.</p>
+<div class="grid">
+<label>Hotel<select id="hotel"></select></label>
+<label>Guest name<input id="gname" value="Mr. Arjun Mehta"></label>
+<label>Guest email<input id="gmail" value="guest@example.com"></label>
+<label>Check-in<input type="date" id="cin" value="2026-12-24"></label>
+<label>Check-out<input type="date" id="cout" value="2026-12-25"></label>
+<label>Adults<input type="number" id="pax" min="1" value="2"></label>
+<label>Room category<select id="cat"></select></label>
+<label>Number of rooms<input type="number" id="nrooms" min="1" value="1"></label>
+<label>Discount authorised (%)<input type="number" id="disc" value="15" min="0" max="100"></label>
+<label>Taxes on room rate (%)<input type="number" id="tax" value="18" min="0" max="100"></label>
+<label style="grid-column:1/-1">Other inclusions (added after accommodation, internet and breakfast)<input id="incl" placeholder="Only what this rate really includes, e.g. airport transfer"></label>
+</div>
+<div class="banner" id="dnote" hidden></div>
+<button class="btn" id="go1">Continue to rates</button>
+</section>
+
+<section class="step locked" id="s2">
+<h2>2. BAR rates</h2>
+<p class="sub">Per night, excluding taxes, for the check-in night. A blank means the site did not show that plan. Overwrite any figure with the exact BAR you are quoting.</p>
+<a class="btn alt" id="live" href="#" target="_blank" rel="noopener" style="margin-top:0">Open live rates for these dates</a>
+<div class="banner" id="hnote" hidden></div>
+<div class="tw"><table><thead><tr><th>Room category</th><th class="n">Room only (₹)</th><th class="n">With breakfast (₹)</th><th>Rate type</th></tr></thead><tbody id="rates"></tbody></table></div>
+<div id="nightsbox" hidden>
+<h3 style="font:600 19px 'Cormorant Garamond',serif;margin:18px 0 0">Other nights: <span id="ncat"></span></h3>
+<p class="note" style="margin-top:2px">Stored nights are filled in; enter any blanks from the live page. A plan is quoted only when every night has a figure.</p>
+<div class="tw"><table><thead><tr><th>Night of</th><th class="n">Room only (₹)</th><th class="n">With breakfast (₹)</th></tr></thead><tbody id="nrows"></tbody></table></div>
+<button class="btn alt" id="same">Fill blanks with the first night’s rate</button>
+</div>
+<p class="note">Rate type: <b>BAR</b> is the standard public rate. <b>Suite BAR</b> is the suite best available rate (breakfast included). <b>Package</b> is a club or suite offer (not plain BAR). <b>Rack</b> is the published rack rate. Seasonal offers (Holiday Edition, City Breaks, Business Travel Plus, Getaways) are not included.</p>
+<button class="btn" id="go2">Build quote</button>
+</section>
+
+<section class="step locked" id="s3">
+<h2>3. Quote for guest</h2><p class="sub" id="qsub"></p>
+<div class="banner" id="qwarn" hidden></div>
+<div class="tw"><table><thead><tr><th>Room category</th><th>Plan</th><th class="n">BAR / night</th><th class="n">Offered / night</th><th class="n">Total</th></tr></thead><tbody id="qrows"></tbody></table></div>
+<label style="margin-top:14px">Quote email: subject<input id="qmails"></label>
+<div class="mail" id="qmail" contenteditable="true" role="textbox" aria-label="Quote email"></div>
+<button class="btn alt" data-copy="qmail">Copy email</button><button class="btn alt" id="qopen">Copy and open mail app</button>
+<p class="note">The table pastes into Outlook or Gmail with its formatting. “Copy and open mail app” opens a draft with the subject filled in: paste into the body.</p>
+<div class="gate"><input type="checkbox" id="ok1"><label for="ok1" style="color:inherit;font-size:14px">I have reviewed the rates and the email. Quote approved to send.</label></div>
+<button class="btn" id="go3" disabled>Guest has confirmed</button>
+</section>
+
+<section class="step locked" id="s4">
+<h2>4. Booking handover</h2><p class="sub">Choose the plan the guest confirmed.</p>
+<label style="max-width:320px">Confirmed plan<select id="plan"></select></label>
+<label style="margin-top:14px">Email to OCC: subject<input id="omails"></label>
+<div class="mail" id="omail" contenteditable="true" role="textbox" aria-label="Email to OCC"></div>
+<button class="btn alt" data-copy="omail">Copy OCC email</button><button class="btn alt" id="oopen">Copy and open mail app</button>
+<label style="margin-top:14px">Guest confirmation (no BAR or discount shown): subject<input id="cmails"></label>
+<div class="mail" id="cmail" contenteditable="true" role="textbox" aria-label="Guest confirmation (no BAR or discount shown)"></div>
+<button class="btn alt" data-copy="cmail">Copy guest email</button><button class="btn alt" id="copen">Copy and open mail app</button>
+<div class="gate"><input type="checkbox" id="ok2"><label for="ok2" style="color:inherit;font-size:14px">Grid and both emails checked. Approved to send.</label></div>
+<p class="note" id="done"></p>
+</section>
+</main>
+
+<script>
+/* Rates read from official booking pages on 23 Dec 2026: 1 night, 2 adults, 1 room, INR, excl. taxes.
+   cat = [name, roomOnly, withBreakfast, type]  type: ""=BAR, "suite"=Suite BAR, "pkg"=package/offer, "rack"=rack rate
+   d[date] = {c:[cats], note:"..."} or "closed" */
+var D1="2026-12-24";
+var H=[
+{n:"The Oberoi, New Delhi",b:"O",id:5280,cfg:"OberoiBengaluru",th:"OberoiNewDelhi",d:{"2026-12-24": {"c": [["Deluxe Room", 25500, 27000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Luxury Room", 29500, 31000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 36000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 40000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["The Oberoi Suite", null, 100000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"]]}, "2026-12-25": {"c": [["Luxury Room", 35500, 37000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 42000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 46000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["The Oberoi Suite", null, 125000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}, "2026-12-26": {"c": [["Luxury Room", 36500, 38000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 43000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 47000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["Deluxe Suite", null, 200000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}, "2026-12-27": {"c": [["Luxury Room", 39500, 41000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 46000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 50000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["Deluxe Suite", null, 200000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}, "2026-12-28": {"c": [["Deluxe Room", 27500, 29000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Luxury Room", 31500, 33000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 38000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 42000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["The Oberoi Suite", null, 125000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}, "2026-12-29": {"c": [["Deluxe Room", 27500, 29000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Luxury Room", 31500, 33000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 38000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 42000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["The Oberoi Suite", null, 125000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Deluxe Suite", null, 200000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}, "2026-12-30": {"c": [["Deluxe Room", 27500, 29000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Luxury Room", 31500, 33000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 38000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 42000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["The Oberoi Suite", null, 125000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Deluxe Suite", null, 200000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}, "2026-12-31": {"c": [["Luxury Room", 41500, 43000, "", "Accommodation, Internet access", "Accommodation, Daily breakfast, Internet access"], ["Premier Room", null, 48000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Premier Plus Room", null, 52000, "", "", "Accommodation, Daily breakfast, Internet access"], ["Room Assigned on Arrival", null, 85000, "", "", "Rate includes accommodation and breakfast"], ["The Oberoi Suite", null, 125000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Deluxe Suite", null, 200000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Luxury Suite", null, 300000, "suite", "", "Accommodation, Daily breakfast, Internet access"], ["Kohinoor Suite", 2000000, null, "rack", "Accommodation, Daily breakfast, Two way airport transfers", ""]]}}},
+{n:"The Oberoi, Gurgaon",b:"O",id:5272,cfg:"OberoiGurgaon",th:"OberoiGurgaon",d:{"2026-12-24":{c:[
+["Deluxe Room",16500,18500,""],["Luxury Room",18500,20500,""],["Premier Room",20500,22500,""],["Deluxe Suite",null,100000,"suite"],["Luxury Suite",null,150000,"suite"]]}}},
+{n:"The Oberoi, Mumbai",b:"O",id:5270,cfg:"OberoiMumbai",th:"OberoiMumbai",d:{"2026-12-24":{c:[
+["Luxury Room",30000,33000,""],["Premier Room",32000,35000,""],["Bay View Rooms",33000,36000,""],["Premier Bay View Rooms",37000,40000,""],["Luxury Bay View Rooms",39000,42000,""],["Premier Ocean View Rooms",42000,45000,""],
+["Deluxe Ocean View Suites",null,93000,"suite"],["Premier Suite Queen’s Necklace View",null,150000,"suite"],["Kohinoor Suite",1500000,null,"rack"]]}}},
+{n:"The Oberoi, Bengaluru",b:"O",id:5269,cfg:"OberoiBengaluru",th:"OberoiBengaluru",d:{"2026-12-24":{c:[
+["Deluxe Room with Private Balcony",18000,20000,""],["Luxury Room with Private Balcony",19000,21000,""],["Executive Room with Private Balcony",20500,22500,""],["Premier Room with Private Balcony",24000,26000,""],
+["Executive Suite with Private Balcony",null,70000,"suite"],["Presidential Suite",null,350000,"rack"]]}}},
+{n:"The Oberoi Udaivilas, Udaipur",b:"O",id:5261,cfg:"oberoi",th:"OberoiUdaivilas",d:{"2026-12-24":{c:[
+["Premier Room",112500,114500,""],["Premier Pool View Room",117500,119500,""],["Premier City Palace View Room with Semi-Private Pool",132500,134500,""],["Luxury Suite with Private Pool",null,350000,"suite"]]}}},
+{n:"The Oberoi Rajvilas, Jaipur",b:"O",id:5276,cfg:"OberoiRajvilas",th:"OberoiRajVilas",d:{"2026-12-24":{c:[
+["Premier Room with Private Garden",120000,122000,""],["Luxury Villa with Private Pool",null,350000,"suite"]],note:"Only two categories were available on this date. The others may be sold out."}}},
+{n:"The Oberoi Amarvilas, Agra",b:"O",id:5256,cfg:"oberoi",th:"OberoiAmarvilas",fb:["Premier Room","Premier Room with Balcony","Deluxe Suite","Deluxe Suite with Private Balcony","Luxury Suite","Kohinoor Suite"],d:{"2026-12-24":"closed"}},
+{n:"Trident, Gurgaon",b:"T",id:5281,th:"TridentGurgaon",d:{"2026-12-24":{c:[
+["Trident Preferred Room (category assigned on arrival)",12500,null,""],["Superior Garden View Rooms",12500,14500,""],["Superior Pool View Rooms",14500,16500,""],["Deluxe Garden View Rooms",16500,18500,""],["Deluxe Pool View Rooms",18500,20500,""],
+["Executive Suites",null,59000,"pkg"]]}}},
+{n:"Trident, Bandra Kurla, Mumbai",b:"T",id:5278,th:"TridentBandraKurla",d:{"2026-12-24":{c:[
+["Deluxe Room",12500,14000,""],["Executive City View Room",14000,15500,""],["Pool View Room",14500,16000,""],["Executive Pool View Room",15500,17000,""],["Premier Room",16000,17500,""],["Premier Plus Room",17000,18500,""],
+["Trident Club Room",null,20000,"pkg"],["Trident Club Suite",null,34000,"pkg"],["Premier Suite",425000,null,"rack"],["Presidential Suite",600000,null,"rack"]]}}},
+{n:"Trident, Nariman Point, Mumbai",b:"T",id:5271,th:"InitialThemeTridentNew",d:{"2026-12-24":{c:[
+["Premier Room",17000,19500,""],["Executive Room",18500,21000,""],["Premier Ocean View Room",20000,22500,""],["Executive Harbour View Room",21000,23500,""],["Executive Ocean View Room",23000,25500,""],
+["Trident Club Harbour View Room",null,26000,"pkg"],["Trident Club Ocean View Room",null,27000,"pkg"],["Executive Suite",null,50000,"pkg"],["Trident Suite",null,55000,"pkg"],["Deluxe Suite",null,60000,"pkg"]]}}},
+{n:"Trident, Agra",b:"T",id:5263,th:"TridentAgra",d:{"2026-12-24":{c:[
+["Deluxe Garden View Room",8500,9500,""],["Deluxe Pool View Room",9500,10500,""],["Premier Garden View Room with Patio",11500,12500,""]]}}},
+{n:"Trident, Udaipur",b:"T",id:5262,th:"TridentUdaipur",d:{"2026-12-24":{c:[
+["Deluxe Garden View Room",24000,25500,""],["Deluxe Aravalli View Room",26000,27500,""],["Suite",null,40000,"suite"]]}}},
+{n:"Trident, Chennai",b:"T",id:5260,th:"TridentChennai",d:{"2026-12-24":{c:[
+["Deluxe Room",8700,10200,""],["Premier Room",9700,11200,""],["Trident Club Room",null,11000,"pkg"],["Deluxe Suite",null,18000,"suite"],["Premier Suite",null,25000,"suite"]]}}},
+{n:"Trident, Hyderabad",b:"T",id:5284,th:"TridentHyderabad",d:{"2026-12-24":{c:[
+["Deluxe City View Room",9500,13500,""],["Premier Room",29500,31500,""],["Trident Club Room",null,33250,"pkg"],["Executive Suite",null,33500,"pkg"],["Premier Suite",null,38500,"pkg"],["Trident Club Suite",null,51000,"pkg"]],
+note:"The Premier Room room-only rate (₹29,500) is far above the Deluxe City View Room and the site’s own Holiday Edition rate for the same category (₹10,000). Check the live page before quoting it."}}},
+{n:"Trident, Bhubaneswar",b:"T",id:5268,th:"TridentBhubaneswar",d:{"2026-12-24":{c:[
+["Deluxe Garden View Room",12500,14050,""],["Junior Suite",22000,null,"rack"]]}}}
+];
+/* Keep only dated snapshots with at least one positive public price. The supplied prototype states these were read from official booking pages on 23 Dec 2026; refreshed New Delhi checks matched its values for Dec 24–28. */
+H.forEach(function(h){Object.keys(h.d).forEach(function(date){var e=h.d[date];if(!e||e==="closed"||!Array.isArray(e.c)||!e.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})){delete h.d[date];return}e.capturedOn="2026-12-23";e.source="Official booking page snapshot"})});var TAGS={"":"BAR",suite:"Suite BAR",pkg:"Package",rack:"Rack"};
+var $=function(i){return document.getElementById(i)};
+var rows=[],Q={},missing=false;
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function cur(){return H[+$("hotel").value]}
+function fd(s){if(!s)return "";var d=new Date(s+"T00:00:00");return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function nights(){var a=new Date($("cin").value),b=new Date($("cout").value);return Math.max(0,Math.round((b-a)/864e5))||0}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d)}
+function allDates(){var s={};H.forEach(function(h){Object.keys(h.d).forEach(function(k){s[k]=1})});return Object.keys(s).sort()}
+function liveUrl(){var h=cur(),q="adult="+(+$("pax").value||2)+"&arrive="+$("cin").value;if(h.b==="O")q+="&brand=OB";q+="&chain=24188&child=0";if(h.b==="O")q+="&config="+h.cfg+"&configcode="+h.cfg;q+="&currency=INR&depart="+$("cout").value+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1&theme="+h.th+"&themecode="+h.th;return "https://res."+(h.b==="O"?"oberoihotels":"tridenthotels")+".com/?"+q}
+function lastCats(h){var ks=Object.keys(h.d).sort().reverse();for(var i=0;i<ks.length;i++){var e=h.d[ks[i]];if(e&&e!=="closed")return e.c}return (h.fb||[]).map(function(n){return [n,null,null,""]})}
+function loadRows(){
+var h=cur(),e=h.d[$("cin").value],dn=$("dnote"),hn=$("hnote");
+missing=false;extra={};hn.hidden=true;dn.hidden=true;
+if(e&&e!=="closed"){
+rows=e.c.map(function(r){return {c:r[0],ro:r[1],bb:r[2],t:r[3],inc:{ro:r[4],bb:r[5]}}});
+if(e.note){hn.hidden=false;hn.textContent=e.note}
+}else{
+missing=true;
+rows=lastCats(h).map(function(r){return {c:r[0],ro:null,bb:null,t:r[3]}});
+var msg=e==="closed"?"The booking page shows this hotel as closed on "+fd($("cin").value)+". Check with the hotel before quoting.":"No stored rates for "+fd($("cin").value)+" at this hotel. Open the live link in step 2 and enter the BAR yourself. Categories listed are from the last stored date and may differ.";
+dn.hidden=false;dn.textContent=msg;hn.hidden=false;hn.textContent=msg}
+document.body.className=h.b=="T"?"trident":"";
+$("ttl").textContent="FIT Rate Desk · "+h.n;
+fillCats();drawRates();drawNights();$("live").href=liveUrl()}
+function fillCats(){$("cat").innerHTML=rows.map(function(r,i){return "<option value='"+i+"'>"+esc(r.c)+"</option>"}).join("")}
+function drawRates(){
+$("rates").innerHTML=rows.map(function(r,i){
+return "<tr><td><input data-i='"+i+"' data-k='c' value=\""+esc(r.c)+"\"></td>"+
+"<td class='n'><input type='number' data-i='"+i+"' data-k='ro' value='"+(r.ro==null?"":r.ro)+"' placeholder='not shown'></td>"+
+"<td class='n'><input type='number' data-i='"+i+"' data-k='bb' value='"+(r.bb==null?"":r.bb)+"' placeholder='not shown'></td>"+
+"<td><span class='tag"+(r.t=="pkg"||r.t=="rack"?" w":"")+"'>"+TAGS[r.t]+"</span></td></tr>"}).join("")}
+function planLabel(p,r){var base=p=="ro"?"Room only":"With breakfast";if(r.t=="pkg")base+=" (package)";return base}
+var extra={};
+function stored(k,p,name){var e=cur().d[addDays($("cin").value,k)];if(!e||e==="closed")return null;var m=e.c.filter(function(x){return x[0]==name})[0];return m?m[p=="ro"?1:2]:null}
+function nightValue(i,k,p){var key=i+"|"+k+"|"+p;return key in extra?extra[key]:stored(k,p,rows[i].c)}
+function nightRates(p,r,i){var a=[r[p]];for(var k=1;k<nights();k++)a.push(nightValue(i,k,p));return a}
+function drawNights(){
+var n=nights(),i=+$("cat").value,h="";$("nightsbox").hidden=!(n>1&&rows[i]);if($("nightsbox").hidden)return;
+$("ncat").textContent=rows[i].c;
+for(var k=1;k<n&&k<60;k++){h+="<tr><td>"+fd(addDays($("cin").value,k))+"</td>"+["ro","bb"].map(function(p){var v=nightValue(i,k,p);return "<td class='n'><input type='number' min='0' data-n='"+i+"|"+k+"|"+p+"' value='"+(v==null?"":v)+"'></td>"}).join("")+"</tr>"}
+$("nrows").innerHTML=h}
+/* any change upstream withdraws approval and locks the later steps */
+function stale(from){
+var s2=$("s2"),s3=$("s3"),s4=$("s4");
+$("ok1").checked=false;$("ok2").checked=false;$("done").textContent="";gates();
+if(from==1&&!s2.classList.contains("locked")){s1cls("active");s2.className="step locked";s3.className="step locked";s4.className="step locked"}
+else if(from==2&&!s3.classList.contains("locked")){s2.className="step active";s3.className="step locked";s4.className="step locked"}}
+function s1cls(c){$("s1").className="step "+c}
+function gates(){
+["qmail","qopen"].forEach(function(k){var b=k=="qmail"?document.querySelector('[data-copy="qmail"]'):$(k);b.disabled=!$("ok1").checked});
+[document.querySelector('[data-copy="omail"]'),document.querySelector('[data-copy="cmail"]'),$("oopen"),$("copen")].forEach(function(b){b.disabled=!$("ok2").checked});
+$("go3").disabled=!($("ok1").checked&&$("go3").dataset.ok)}
+function table(head,body){var c="border:1px solid #8a8378;padding:6px 8px;vertical-align:top;text-align:left";
+return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'><tr>"+head.map(function(h){return "<th style='"+c+";background:#f1e9d7'>"+esc(h)+"</th>"}).join("")+"</tr>"+body.map(function(r){return "<tr>"+r.map(function(v){return "<td style='"+c+"'>"+esc(v)+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
+function vgrid(rows){var c="border:1px solid #8a8378;padding:6px 10px;vertical-align:top;text-align:left";
+return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'>"+rows.map(function(x){return "<tr><th style='"+c+";background:#f1e9d7'>"+esc(x[0])+"</th><td style='"+c+"'>"+esc(x[1])+"</td></tr>"}).join("")+"</table>"}
+function para(t){return "<p style='margin:0 0 10px'>"+esc(t).replace(/\n/g,"<br>")+"</p>"}
+function inclusions(p,r){var a=r.inc&&r.inc[p]?[r.inc[p]]:["Accommodation","complimentary internet"].concat(p=="bb"?["breakfast"]:[]);var x=$("incl").value.trim();if(x)a.push(x);return a.join(", ")}
+var HEAD=["Check-in","Check-out","Hotel","Rooms","Room category","Rate per room per night (excl. tax)","Rate per room per night (incl. tax)","Inclusions","Total (incl. tax)"];
+function offerRow(p){var q=Q.plans[p],avg=q.varies?" (average)":"";return [fd($("cin").value),fd($("cout").value),cur().n,Q.rooms,Q.r.c,inr(q.net)+avg,inr(q.gross)+avg+" incl. "+Q.tax+"% tax",inclusions(p,Q.r),inr(q.grandTotal)]}
+function nightNote(p){var q=Q.plans[p];return q.varies?para(planLabel(p,Q.r)+", night by night per room (excl. tax): "+q.nightly.map(function(v,k){return fd(addDays($("cin").value,k))+": "+inr(v)}).join("; ")):""}
+function quote(){
+var n=nights(),d=Math.min(100,Math.max(0,+$("disc").value||0)),i=+$("cat").value,r=rows[i];
+$("disc").value=d;
+var tax=Math.max(0,+$("tax").value||0),rooms=Math.max(1,Math.floor(+$("nrooms").value)||1);$("nrooms").value=rooms;
+Q={n:n,d:d,r:r,tax:tax,rooms:rooms,plans:{}};
+["ro","bb"].forEach(function(p){var a=nightRates(p,r,i);if(a.every(function(v){return v!=null&&v>0})){
+var bar=a.reduce(function(x,y){return x+y},0),nets=a.map(function(v){return Math.round(v*(1-d/100))}),tot=nets.reduce(function(x,y){return x+y},0);
+var gr=nets.map(function(v){return Math.round(v*(1+tax/100))}),gt=gr.reduce(function(x,y){return x+y},0);
+Q.plans[p]={gross:gt/n,grandTotal:gt*rooms,bar:bar/n,net:tot/n,total:tot,varies:nets.some(function(v){return v!=nets[0]}),nightly:nets}}});
+$("qsub").textContent=cur().n+" · "+fd($("cin").value)+" to "+fd($("cout").value)+" · "+n+(n==1?" night":" nights")+" · "+d+"% off · "+rooms+(rooms==1?" room":" rooms")+" · "+tax+"% tax";
+var avail=Object.keys(Q.plans),warn=[],pax=+$("pax").value;
+if(r.t=="pkg"||r.t=="rack")warn.push("This is a "+(r.t=="pkg"?"package rate":"rack rate")+", not plain BAR. Confirm the discount applies to it.");
+if(pax>2)warn.push("Stored rates are for 2 adults. Check occupancy and any extra-person charge for "+pax+" adults.");
+if(n>1&&avail.length<2)warn.push("A plan is left out if any night has no rate.");
+if(tax==18&&avail.some(function(p){return Q.plans[p].nightly.some(function(v){return v<=7500})}))warn.push("A nightly rate is ₹7,500 or less, where GST is 5%, not 18%. Change the tax figure before sending.");
+if(r.t=="pkg")warn.push("Add the package’s other inclusions in step 1.");
+if(rooms>1)warn.push("Stored rates were read for 1 room. Check availability for "+rooms+" rooms.");
+var w=$("qwarn");w.hidden=!warn.length;w.textContent=warn.join(" ");
+$("qrows").innerHTML=avail.length?avail.map(function(p){var q=Q.plans[p];return "<tr class='sel'><td>"+esc(r.c)+"</td><td>"+planLabel(p,r)+"</td><td class='n'>"+inr(q.bar)+"</td><td class='n'>"+inr(q.net)+"</td><td class='n'>"+inr(q.total*rooms)+"</td></tr>"}).join(""):"<tr><td colspan='5' style='color:var(--mute)'>No complete rate for this category. Go back and enter the BAR for every night.</td></tr>";
+var g=$("gname").value,hn=cur().n;
+$("qmails").value="Your stay at "+hn+", "+fd($("cin").value)+" to "+fd($("cout").value);
+$("qmail").innerHTML=avail.length?para("Dear "+g+",")+para("Thank you for your interest in "+hn+". We are pleased to share our proposal for your stay.")+table(["Option"].concat(HEAD),avail.map(function(p){return [planLabel(p,r)].concat(offerRow(p))}))+avail.map(nightNote).join("")+para("Please reply with your preferred option to confirm the reservation.")+para("Warm regards,\nSales Team\n"+hn):"";
+$("plan").innerHTML=avail.map(function(p){return "<option value='"+p+"'>"+planLabel(p,r)+"</option>"}).join("");
+$("ok1").checked=false;$("go3").dataset.ok=avail.length?"1":"";gates()}
+function handover(){
+var p=$("plan").value;if(!p)return;
+var r=Q.r,q=Q.plans[p],hn=cur().n,g=$("gname").value,pl=planLabel(p,r),avg=q.varies?" (average)":"";
+$("ok2").checked=false;$("done").textContent="";gates();
+$("omails").value="FIT booking request, "+g+", "+fd($("cin").value);
+$("omail").innerHTML=para("Dear OCC team,")+para("Please process the following FIT reservation. The guest has confirmed the offered rate.")+
+vgrid([["Guest",g],["Guest email",$("gmail").value],["Hotel",hn],["Check-in",fd($("cin").value)],["Check-out",fd($("cout").value)],["Nights",Q.n],["Rooms",Q.rooms],["Adults",$("pax").value],["Room category",r.c],["Meal plan",pl],["Rate type",TAGS[r.t]],["BAR per room per night",inr(q.bar)+avg],["Discount",Q.d+"%"],["Net rate per room per night",inr(q.net)+avg],["Rate incl. "+Q.tax+"% tax",inr(q.gross)+avg],["Total excl. tax",inr(q.total*Q.rooms)],["Total incl. tax",inr(q.grandTotal)],["Inclusions",inclusions(p,r)]])+nightNote(p)+
+para("Kindly share the confirmation number once processed.")+para("Regards,\nSales Management Associate");
+$("cmails").value="Reservation confirmed, "+hn;
+$("cmail").innerHTML=para("Dear "+g+",")+para("Thank you for confirming. Your reservation is being processed with the details below. Our reservations team will share your confirmation number shortly.")+table(["Option"].concat(HEAD),[[pl].concat(offerRow(p))])+nightNote(p)+para("We look forward to welcoming you.")+para("Warm regards,\nSales Team\n"+hn)}
+H.forEach(function(h,i){var o=document.createElement("option");o.value=i;o.textContent=h.n;$("hotel").appendChild(o)});
+$("hotel").onchange=function(){loadRows();stale(1)};$("cin").onchange=function(){var d=new Date($("cin").value+"T00:00:00");if(!isNaN(d)){$("cout").value=addDays($("cin").value,1)}loadRows();stale(1)};$("cout").onchange=function(){$("live").href=liveUrl();drawNights();stale(1)};
+["gname","gmail","pax","disc","nrooms","tax","incl"].forEach(function(k){$(k).oninput=function(){$("live").href=liveUrl();stale(2)}});
+$("cat").onchange=function(){drawNights();stale(2)};
+$("nrows").oninput=function(e){var t=e.target;extra[t.dataset.n]=t.value===""?null:+t.value;stale(2)};
+$("same").onclick=function(){var i=+$("cat").value;for(var k=1;k<nights();k++)["ro","bb"].forEach(function(p){var key=i+"|"+k+"|"+p;if(nightValue(i,k,p)==null&&rows[i][p]!=null)extra[key]=rows[i][p]});drawNights();stale(2)};
+$("rates").oninput=function(e){var t=e.target,i=t.dataset.i,k=t.dataset.k;if(k=="c")rows[i].c=t.value;else rows[i][k]=t.value===""?null:+t.value;stale(2)};
+$("rates").onchange=function(){var v=$("cat").value;fillCats();$("cat").value=v;drawNights()};
+$("go1").onclick=function(){if(!$("cin").value||nights()<1||nights()>60||!(+$("pax").value>=1)){$("go1").textContent=nights()>60?"Stay is over 60 nights":"Check dates and number of adults";setTimeout(function(){$("go1").textContent="Continue to rates"},2000);return}
+drawNights();$("s2").className="step active";$("s1").className="step done";$("s2").scrollIntoView({behavior:"smooth"})};
+$("go2").onclick=function(){quote();$("s2").className="step done";$("s3").className="step active";$("s3").scrollIntoView({behavior:"smooth"})};
+$("ok1").onchange=gates;
+$("qmails").oninput=$("qmail").oninput=function(){$("ok1").checked=false;gates()};
+$("omails").oninput=$("cmails").oninput=$("omail").oninput=$("cmail").oninput=function(){$("ok2").checked=false;$("done").textContent="";gates()};
+$("go3").onclick=function(){handover();$("s3").className="step done";$("s4").className="step active";$("s4").scrollIntoView({behavior:"smooth"})};
+$("plan").onchange=handover;
+$("ok2").onchange=function(){gates();$("done").textContent=this.checked?"Approved. Send the OCC email first, then the guest confirmation. In a live version this is where the send step would run.":""};
+function copyRich(id){var el=$(id),sel=getSelection(),rg=document.createRange();rg.selectNodeContents(el);sel.removeAllRanges();sel.addRange(rg);var ok=false;try{ok=document.execCommand("copy")}catch(e){}if(ok)sel.removeAllRanges();return ok}
+document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var lbl=b.textContent;b.textContent=copyRich(b.dataset.copy)?"Copied":"Press Ctrl+C to copy";setTimeout(function(){b.textContent=lbl},1500)}});
+function mail(id,to){if(!copyRich(id)){alert("Copy did not work. Press Ctrl+C, then paste into your email.");return}location.href="mailto:"+encodeURIComponent(to).replace("%40","@")+"?subject="+encodeURIComponent($(id+"s").value)}
+$("qopen").onclick=function(){mail("qmail",$("gmail").value)};
+$("oopen").onclick=function(){mail("omail","occ@example.com")};
+$("copen").onclick=function(){mail("cmail",$("gmail").value)};
+loadRows();gates();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
