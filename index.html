@@ -38,6 +38,7 @@ td input{margin:0;padding:6px 8px}
 .gate{display:flex;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--accsoft);border-radius:4px;font-size:14px}
 .gate input{width:auto;margin:0}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
+.availability{margin-top:12px;padding:12px;background:var(--accsoft);border-radius:7px}.availability-title{font-size:13px;font-weight:600;margin-bottom:7px}.availability-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.availability-item{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px}.availability-item strong{display:block;font-size:12px}.availability-item a{font-weight:600;color:var(--acc)}
 .banner{margin-top:12px;padding:10px 12px;background:var(--warnbg);color:var(--warn);border-radius:4px;font-size:13px}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accsoft);white-space:nowrap}
 .tag.w{background:var(--warnbg);color:var(--warn)}
@@ -67,6 +68,7 @@ td input{margin:0;padding:6px 8px}
 <label>Taxes on room rate (%)<input type="number" id="tax" value="18" min="0" max="100"></label>
 <label style="grid-column:1/-1">Other inclusions (added after accommodation, internet and breakfast)<input id="incl" placeholder="Only what this rate really includes, e.g. airport transfer"></label>
 </div>
+<div class="availability" id="availability" aria-live="polite"></div>
 <div class="banner" id="dnote" hidden></div>
 <button class="btn" id="go1">Continue to rates</button>
 </section>
@@ -145,7 +147,7 @@ var H=[
 {n:"Trident, Agra",b:"T",id:5263,th:"TridentAgra",d:{"2026-12-24":{c:[
 ["Deluxe Garden View Room",8500,9500,""],["Deluxe Pool View Room",9500,10500,""],["Premier Garden View Room with Patio",11500,12500,""]]}}},
 {n:"Trident, Udaipur",b:"T",id:5262,th:"TridentUdaipur",d:{"2026-12-24":{c:[
-["Deluxe Garden View Room",24000,25500,""],["Deluxe Aravalli View Room",26000,27500,""],["Suite",null,40000,"suite"]]}}},
+["Deluxe Garden View Room",24000,25500,""],["Deluxe Aravalli View Room",26000,27500,""],["Suite",null,40000,"suite"]]},"2026-12-26":{c:[["Deluxe Garden View Room",21000,22500,""],["Deluxe Pool View Room",23000,24500,""]],capturedOn:"2026-12-24",source:"Official one-night booking page snapshot"},"2026-12-27":"soldout","2026-12-28":"soldout"}},
 {n:"Trident, Chennai",b:"T",id:5260,th:"TridentChennai",d:{"2026-12-24":{c:[
 ["Deluxe Room",8700,10200,""],["Premier Room",9700,11200,""],["Trident Club Room",null,11000,"pkg"],["Deluxe Suite",null,18000,"suite"],["Premier Suite",null,25000,"suite"]]}}},
 {n:"Trident, Hyderabad",b:"T",id:5284,th:"TridentHyderabad",d:{"2026-12-24":{c:[
@@ -155,7 +157,7 @@ note:"The Premier Room room-only rate (₹29,500) is far above the Deluxe City V
 ["Deluxe Garden View Room",12500,14050,""],["Junior Suite",22000,null,"rack"]]}}}
 ];
 /* Keep only dated snapshots with at least one positive public price. The supplied prototype states these were read from official booking pages on 23 Dec 2026; refreshed New Delhi checks matched its values for Dec 24–28. */
-H.forEach(function(h){Object.keys(h.d).forEach(function(date){var e=h.d[date];if(!e||e==="closed"||!Array.isArray(e.c)||!e.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})){delete h.d[date];return}e.capturedOn="2026-12-23";e.source="Official booking page snapshot"})});var TAGS={"":"BAR",suite:"Suite BAR",pkg:"Package",rack:"Rack"};
+H.forEach(function(h){Object.keys(h.d).forEach(function(date){var e=h.d[date];if(e==="soldout")return;if(!e||e==="closed"||!Array.isArray(e.c)||!e.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})){delete h.d[date];return}if(!e.capturedOn)e.capturedOn="2026-12-23";if(!e.source)e.source="Official booking page snapshot"})});var TAGS={"":"BAR",suite:"Suite BAR",pkg:"Package",rack:"Rack"};
 var $=function(i){return document.getElementById(i)};
 var rows=[],Q={},missing=false;
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
@@ -167,22 +169,24 @@ function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"
 function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return iso(d)}
 function allDates(){var s={};H.forEach(function(h){Object.keys(h.d).forEach(function(k){s[k]=1})});return Object.keys(s).sort()}
 function liveUrl(){var h=cur(),q="adult="+(+$("pax").value||2)+"&arrive="+$("cin").value;if(h.b==="O")q+="&brand=OB";q+="&chain=24188&child=0";if(h.b==="O")q+="&config="+h.cfg+"&configcode="+h.cfg;q+="&currency=INR&depart="+$("cout").value+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1&theme="+h.th+"&themecode="+h.th;return "https://res."+(h.b==="O"?"oberoihotels":"tridenthotels")+".com/?"+q}
-function lastCats(h){var ks=Object.keys(h.d).sort().reverse();for(var i=0;i<ks.length;i++){var e=h.d[ks[i]];if(e&&e!=="closed")return e.c}return (h.fb||[]).map(function(n){return [n,null,null,""]})}
+function liveDateUrl(date){var h=cur(),q="adult="+(+$('pax').value||2)+"&arrive="+date;if(h.b==="O")q+="&brand=OB";q+="&chain=24188&child=0";if(h.b==="O")q+="&config="+h.cfg+"&configcode="+h.cfg;q+="&currency=INR&depart="+addDays(date,1)+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1&theme="+h.th+"&themecode="+h.th;return "https://res."+(h.b==="O"?"oberoihotels":"tridenthotels")+".com/?"+q}
+function drawAvailability(){var start=$("cin").value,n=nights(),h=cur();if(!start||!n){$("availability").innerHTML="";return}var items=[];for(var k=0;k<n&&k<31;k++){var date=addDays(start,k),e=h.d[date],status=e==="soldout"?"Sold out · confirmed":e==="closed"?"Hotel closed":e&&e!=="closed"&&e!=="soldout"&&Array.isArray(e.c)&&e.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})?"Rates saved":"Not checked",link=status==="Not checked"?" <a target='_blank' rel='noopener' href='"+esc(liveDateUrl(date))+"'>Check night</a>":"";items.push("<div class='availability-item'>"+esc(fd(date))+"<strong>"+status+"</strong>"+link+"</div>")}$("availability").innerHTML="<div class='availability-title'>Availability by night</div><div class='availability-list'>"+items.join("")+"</div>"}
+function lastCats(h){var ks=Object.keys(h.d).sort().reverse();for(var i=0;i<ks.length;i++){var e=h.d[ks[i]];if(e&&e!=="closed"&&e!=="soldout")return e.c}return (h.fb||[]).map(function(n){return [n,null,null,""]})}
 function loadRows(){
 var h=cur(),e=h.d[$("cin").value],dn=$("dnote"),hn=$("hnote");
 missing=false;extra={};hn.hidden=true;dn.hidden=true;
-if(e&&e!=="closed"){
+if(e&&e!=="closed"&&e!=="soldout"){
 rows=e.c.map(function(r){return {c:r[0],ro:r[1],bb:r[2],t:r[3],inc:{ro:r[4],bb:r[5]}}});
 if(e.note){hn.hidden=false;hn.textContent=e.note}
 }else{
 missing=true;
 rows=lastCats(h).map(function(r){return {c:r[0],ro:null,bb:null,t:r[3]}});
- var msg=e==="closed"?"The booking page shows this hotel as closed on "+fd($("cin").value)+". Check with the hotel before quoting.":"No stored rates for "+fd($("cin").value)+" at this hotel. Categories listed are from the last stored date and may differ.";
+ var msg=e==="soldout"?"Sold out: the official booking page showed no rooms available for "+fd($("cin").value)+".":e==="closed"?"The booking page shows this hotel as closed on "+fd($("cin").value)+". Check with the hotel before quoting.":"Availability has not been checked for "+fd($("cin").value)+" at this hotel. No rate is stored for this date.";
  var available=Object.keys(h.d).filter(function(k){return h.d[k]&&h.d[k]!=="closed"&&Array.isArray(h.d[k].c)&&h.d[k].c.some(function(r){return Number(r[1])>0||Number(r[2])>0})}).sort();
  dn.hidden=false;dn.innerHTML=esc(msg)+(available.length?"<br><button class='btn alt' type='button' id='useStoredDate'>Use saved rates from "+esc(fd(available[0]))+"</button>":"");hn.hidden=false;hn.textContent=msg}
 document.body.className=h.b=="T"?"trident":"";
 $("ttl").textContent="FIT Rate Desk · "+h.n;
-fillCats();drawRates();drawNights();$("live").href=liveUrl()}
+fillCats();drawRates();drawNights();drawAvailability();$("live").href=liveUrl()}
 function fillCats(){$("cat").innerHTML=rows.map(function(r,i){return "<option value='"+i+"'>"+esc(r.c)+"</option>"}).join("")}
 function drawRates(){
 $("rates").innerHTML=rows.map(function(r,i){
@@ -255,7 +259,7 @@ para("Kindly share the confirmation number once processed.")+para("Regards,\nSal
 $("cmails").value="Reservation confirmed, "+hn;
 $("cmail").innerHTML=para("Dear "+g+",")+para("Thank you for confirming. Your reservation is being processed with the details below. Our reservations team will share your confirmation number shortly.")+table(["Option"].concat(HEAD),[[pl].concat(offerRow(p))])+nightNote(p)+para("We look forward to welcoming you.")+para("Warm regards,\nSales Team\n"+hn)}
 H.forEach(function(h,i){var o=document.createElement("option");o.value=i;o.textContent=h.n;$("hotel").appendChild(o)});
-$("hotel").onchange=function(){loadRows();stale(1)};$("cin").onchange=function(){var d=new Date($("cin").value+"T00:00:00");if(!isNaN(d)){$("cout").value=addDays($("cin").value,1)}loadRows();stale(1)};$("cout").onchange=function(){$("live").href=liveUrl();drawNights();stale(1)};
+$("hotel").onchange=function(){loadRows();stale(1)};$("cin").onchange=function(){var d=new Date($("cin").value+"T00:00:00");if(!isNaN(d)){$("cout").value=addDays($("cin").value,1)}loadRows();stale(1)};$("cout").onchange=function(){$("live").href=liveUrl();drawNights();drawAvailability();stale(1)};
 ["gname","gmail","pax","disc","nrooms","tax","incl"].forEach(function(k){$(k).oninput=function(){$("live").href=liveUrl();stale(2)}});
 $("cat").onchange=function(){drawNights();stale(2)};
 $("nrows").oninput=function(e){var t=e.target;extra[t.dataset.n]=t.value===""?null:+t.value;stale(2)};
