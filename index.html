@@ -259,7 +259,7 @@ para("Kindly share the confirmation number once processed.")+para("Regards,\nSal
 $("cmails").value="Reservation confirmed, "+hn;
 $("cmail").innerHTML=para("Dear "+g+",")+para("Thank you for confirming. Your reservation is being processed with the details below. Our reservations team will share your confirmation number shortly.")+table(["Option"].concat(HEAD),[[pl].concat(offerRow(p))])+nightNote(p)+para("We look forward to welcoming you.")+para("Warm regards,\nSales Team\n"+hn)}
 H.forEach(function(h,i){var o=document.createElement("option");o.value=i;o.textContent=h.n;$("hotel").appendChild(o)});
-$("hotel").onchange=function(){loadRows();stale(1)};$("cin").onchange=function(){var d=new Date($("cin").value+"T00:00:00");if(!isNaN(d)){$("cout").value=addDays($("cin").value,1)}loadRows();stale(1)};$("cout").onchange=function(){$("live").href=liveUrl();drawNights();drawAvailability();stale(1)};
+$("hotel").onchange=function(){loadRows();stale(1)};$("cin").onchange=function(){var d=new Date($("cin").value+"T00:00:00");if(!isNaN(d)){$("cout").value=addDays($("cin").value,1)}loadRows();stale(1)};$("cout").oninput=$("cout").onchange=function(){$("live").href=liveUrl();drawNights();drawAvailability();stale(1)};
 ["gname","gmail","pax","disc","nrooms","tax","incl"].forEach(function(k){$(k).oninput=function(){$("live").href=liveUrl();stale(2)}});
 $("cat").onchange=function(){drawNights();stale(2)};
 $("nrows").oninput=function(e){var t=e.target;extra[t.dataset.n]=t.value===""?null:+t.value;stale(2)};
