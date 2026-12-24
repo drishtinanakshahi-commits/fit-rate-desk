@@ -266,7 +266,7 @@ $("nrows").oninput=function(e){var t=e.target;extra[t.dataset.n]=t.value===""?nu
 $("same").onclick=function(){var i=+$("cat").value;for(var k=1;k<nights();k++)["ro","bb"].forEach(function(p){var key=i+"|"+k+"|"+p;if(nightValue(i,k,p)==null&&rows[i][p]!=null)extra[key]=rows[i][p]});drawNights();stale(2)};
 $("rates").oninput=function(e){var t=e.target,i=t.dataset.i,k=t.dataset.k;if(k=="c")rows[i].c=t.value;else rows[i][k]=t.value===""?null:+t.value;stale(2)};
 $("rates").onchange=function(){var v=$("cat").value;fillCats();$("cat").value=v;drawNights()};
-$("go1").onclick=function(){if(!$("cin").value||nights()<1||nights()>60||!(+$("pax").value>=1)){$("go1").textContent=nights()>60?"Stay is over 60 nights":"Check dates and number of adults";setTimeout(function(){$("go1").textContent="Continue to rates"},2000);return}
+$("go1").onclick=function(){drawAvailability();$("live").href=liveUrl();if(!$("cin").value||nights()<1||nights()>60||!(+$("pax").value>=1)){$("go1").textContent=nights()>60?"Stay is over 60 nights":"Check dates and number of adults";setTimeout(function(){$("go1").textContent="Continue to rates"},2000);return}
 drawNights();$("s2").className="step active";$("s1").className="step done";$("s2").scrollIntoView({behavior:"smooth"})};
 $("go2").onclick=function(){quote();$("s2").className="step done";$("s3").className="step active";$("s3").scrollIntoView({behavior:"smooth"})};
 $("ok1").onchange=gates;
