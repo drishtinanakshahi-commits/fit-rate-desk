@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: fit-rate-desk-live-rates-drishti
+    runtime: docker
+    plan: free
+    dockerfilePath: ./rate-api/Dockerfile
+    dockerContext: ./rate-api
+    healthCheckPath: /health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        value: https://drishtinanakshahi-commits.github.io
