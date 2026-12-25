@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -38,7 +38,7 @@ td input{margin:0;padding:6px 8px}
 .gate{display:flex;gap:8px;align-items:center;margin-top:14px;padding:10px 12px;background:var(--accsoft);border-radius:4px;font-size:14px}
 .gate input{width:auto;margin:0}
 .note{font-size:13px;color:var(--mute);margin-top:10px}
-.availability{margin-top:12px;padding:12px;background:var(--accsoft);border-radius:7px}.availability-title{font-size:13px;font-weight:600;margin-bottom:7px}.availability-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.availability-item{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px}.availability-item strong{display:block;font-size:12px}.availability-item a{font-weight:600;color:var(--acc)}
+.availability{margin-top:12px;padding:12px;background:var(--accsoft);border-radius:7px}.coverage{margin:-2px 0 10px;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px;line-height:1.5}.coverage strong{font-size:13px}.availability-title{font-size:13px;font-weight:600;margin-bottom:7px}.availability-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}.availability-item{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px}.availability-item strong{display:block;font-size:12px}.availability-item a{font-weight:600;color:var(--acc)}
 .banner{margin-top:12px;padding:10px 12px;background:var(--warnbg);color:var(--warn);border-radius:4px;font-size:13px}
 .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--accsoft);white-space:nowrap}
 .tag.w{background:var(--warnbg);color:var(--warn)}
@@ -68,7 +68,7 @@ td input{margin:0;padding:6px 8px}
 <label>Taxes on room rate (%)<input type="number" id="tax" value="18" min="0" max="100"></label>
 <label style="grid-column:1/-1">Other inclusions (added after accommodation, internet and breakfast)<input id="incl" placeholder="Only what this rate really includes, e.g. airport transfer"></label>
 </div>
-<div class="availability" id="availability" aria-live="polite"></div>
+<div class="availability" id="availability" aria-live="polite"><div class="coverage"><strong>Saved-rate coverage: 22 of 120 hotel nights</strong><br>For 15 hotels from Dec 24–31: 22 nights have saved official rates, 2 nights are confirmed sold out, and 96 nights have not been checked. This desk contains snapshots; it does not automatically pull live rates.</div></div>
 <div class="banner" id="dnote" hidden></div>
 <button class="btn" id="go1">Continue to rates</button>
 </section>
@@ -170,7 +170,7 @@ function addDays(s,n){var d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);ret
 function allDates(){var s={};H.forEach(function(h){Object.keys(h.d).forEach(function(k){s[k]=1})});return Object.keys(s).sort()}
 function liveUrl(){var h=cur(),q="adult="+(+$("pax").value||2)+"&arrive="+$("cin").value;if(h.b==="O")q+="&brand=OB";q+="&chain=24188&child=0";if(h.b==="O")q+="&config="+h.cfg+"&configcode="+h.cfg;q+="&currency=INR&depart="+$("cout").value+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1&theme="+h.th+"&themecode="+h.th;return "https://res."+(h.b==="O"?"oberoihotels":"tridenthotels")+".com/?"+q}
 function liveDateUrl(date){var h=cur(),q="adult="+(+$('pax').value||2)+"&arrive="+date;if(h.b==="O")q+="&brand=OB";q+="&chain=24188&child=0";if(h.b==="O")q+="&config="+h.cfg+"&configcode="+h.cfg;q+="&currency=INR&depart="+addDays(date,1)+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1&theme="+h.th+"&themecode="+h.th;return "https://res."+(h.b==="O"?"oberoihotels":"tridenthotels")+".com/?"+q}
-function drawAvailability(){var start=$("cin").value,n=nights(),h=cur();if(!start||!n){$("availability").innerHTML="";return}var items=[];for(var k=0;k<n&&k<31;k++){var date=addDays(start,k),e=h.d[date],status=e==="soldout"?"Sold out · confirmed":e==="closed"?"Hotel closed":e&&e!=="closed"&&e!=="soldout"&&Array.isArray(e.c)&&e.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})?"Rates saved":"Not checked",link=status==="Not checked"?" <a target='_blank' rel='noopener' href='"+esc(liveDateUrl(date))+"'>Check night</a>":"";items.push("<div class='availability-item'>"+esc(fd(date))+"<strong>"+status+"</strong>"+link+"</div>")}$("availability").innerHTML="<div class='availability-title'>Availability by night</div><div class='availability-list'>"+items.join("")+"</div>"}
+function drawAvailability(){var start=$("cin").value,n=nights(),h=cur();if(!start||!n){$("availability").innerHTML="";return}var items=[];for(var k=0;k<n&&k<31;k++){var date=addDays(start,k),e=h.d[date],status=e==="soldout"?"Sold out · confirmed":e==="closed"?"Hotel closed":e&&e!=="closed"&&e!=="soldout"&&Array.isArray(e.c)&&e.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})?"Rates saved":"Not checked",link=status==="Not checked"?" <a target='_blank' rel='noopener' href='"+esc(liveDateUrl(date))+"'>Check night</a>":"";items.push("<div class='availability-item'>"+esc(fd(date))+"<strong>"+status+"</strong>"+link+"</div>")}$("availability").innerHTML="<div class='coverage'><strong>Saved-rate coverage: 22 of 120 hotel nights</strong><br>For 15 hotels from Dec 24–31: 22 nights have saved official rates, 2 nights are confirmed sold out, and 96 nights have not been checked. This desk contains snapshots; it does not automatically pull live rates.</div><div class='availability-title'>Availability by night</div><div class='availability-list'>"+items.join("")+"</div>"}
 function lastCats(h){var ks=Object.keys(h.d).sort().reverse();for(var i=0;i<ks.length;i++){var e=h.d[ks[i]];if(e&&e!=="closed"&&e!=="soldout")return e.c}return (h.fb||[]).map(function(n){return [n,null,null,""]})}
 function loadRows(){
 var h=cur(),e=h.d[$("cin").value],dn=$("dnote"),hn=$("hnote");
