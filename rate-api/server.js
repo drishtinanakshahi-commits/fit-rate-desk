@@ -64,15 +64,15 @@ async function scrape(id, hotel, arrive, depart, adults, rooms) {
   const page = await context.newPage();
   try {
     await page.goto(buildUrl(id, hotel, arrive, depart, adults, rooms), { waitUntil: 'domcontentloaded', timeout: 45000 });
-    await page.locator('[class*="auto-parent-card-"]').first().waitFor({ timeout: 16000 }).catch(() => {});
+    await page.locator('[id^="auto-parent-card-"]').first().waitFor({ timeout: 16000 }).catch(() => {});
     const data = await page.evaluate(() => {
       const visible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
       const headingText = el => Array.from(el.querySelectorAll('h1,h2,h3,h4,h5,h6')).map(h => h.innerText.trim()).filter(Boolean);
-      const cards = Array.from(document.querySelectorAll('[class*="auto-parent-card-"]')).filter(visible);
+      const cards = Array.from(document.querySelectorAll('[id^="auto-parent-card-"]')).filter(visible);
       const rooms = cards.map(card => {
         const heads = headingText(card);
         const name = heads.find(h => !/^details for\b/i.test(h)) || '';
-        const plans = Array.from(card.querySelectorAll('[class*="auto-child-card-"]')).filter(visible).map(plan => ({
+        const plans = Array.from(card.querySelectorAll('[id^="auto-child-card-"]')).filter(visible).map(plan => ({
           title: headingText(plan).find(h => /^details for\b/i.test(h)) || '',
           text: plan.innerText || ''
         }));
