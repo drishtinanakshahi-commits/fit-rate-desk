@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#86672c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>FIT Rate Desk · FIT quoting workspace</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -51,7 +56,7 @@ td input{margin:0;padding:6px 8px}
 </style>
 </head>
 <body>
-<header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><span class="tag">Rates require live review</span></div></header>
+<header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><div><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button></div></div></header>
 <main>
 <section class="step active" id="s1">
 <h2>1. Enquiry</h2><p class="sub">Details from the guest’s email or call.</p>
@@ -281,7 +286,8 @@ function mail(id,to){if(!copyRich(id)){alert("Copy did not work. Press Ctrl+C, t
 $("qopen").onclick=function(){mail("qmail",$("gmail").value)};
 $("oopen").onclick=function(){mail("omail","occ@example.com")};
 $("copen").onclick=function(){mail("cmail",$("gmail").value)};
-$("dnote").onclick=function(e){if(e.target&&e.target.id==="useStoredDate"){var dates=Object.keys(cur().d).filter(function(k){var x=cur().d[k];return x&&x!=="closed"&&Array.isArray(x.c)&&x.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})}).sort();if(dates.length){$("cin").value=dates[0];$("cout").value=addDays(dates[0],1);loadRows();stale(1)}}};
+$('dnote').onclick=function(e){if(e.target&&e.target.id==="useStoredDate"){var dates=Object.keys(cur().d).filter(function(k){var x=cur().d[k];return x&&x!=="closed"&&Array.isArray(x.c)&&x.c.some(function(r){return Number(r[1])>0||Number(r[2])>0})}).sort();if(dates.length){$("cin").value=dates[0];$("cout").value=addDays(dates[0],1);loadRows();stale(1)}}};
+var installEvent=null,installButton=$("installApp");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvent=e;installButton.hidden=false});installButton.onclick=async function(){if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;installButton.hidden=true};window.addEventListener("appinstalled",function(){installButton.hidden=true});if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
 loadRows();gates();
 </script>
 </body>
