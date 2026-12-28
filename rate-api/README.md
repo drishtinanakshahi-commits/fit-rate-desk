@@ -1,18 +1,26 @@
 # FIT Rate Desk live rates
 
-This service reads the public Oberoi and Trident booking pages for a selected hotel, guest count, and stay. It returns the official room categories and the room-only / breakfast rate cards it can verify. Rate cards for promotions are not mapped to BAR fields. Sold-out is returned only when the official result names the requested date and says the selected room/rate is not available. Ambiguous empty results stay `not_checked`.
+This service opens the official Oberoi or Trident booking page for a hotel, stay and number of adults, and returns every room and plan that page offers.
+
+- **One page load covers the whole stay.** The booking page runs its own rate search as it opens. The service reads that answer, which has a price for each night, and closes the page.
+- **Only the two booking sites can load.** Advertising and tracking scripts and pictures are blocked, which is what makes it fast.
+- **Prices are always read for one room.** For two or more rooms the site returns one combined price, so the app multiplies the one-room price instead.
+- Answers are reused for ten minutes, unless `fresh=1` is sent.
+- A closed or unavailable stay is reported only when the booking page says so. If the page changes format, the service returns an error instead of guessing.
+
+## Request
+
+`/api/stay?hotel=5272&arrive=2027-02-09&depart=2027-02-11&adults=2&need=2`
+
+`adults` is per room. `need` is the number of rooms wanted, used only to flag plans with too few rooms left. Up to 31 nights.
 
 ## Run locally
 
-1. Install Docker.
-2. From this folder, run `docker build -t fit-rate-desk-live-rates .`.
-3. Run `docker run --rm -p 8787:8787 -e PORT=8787 fit-rate-desk-live-rates`.
-4. Check `http://localhost:8787/health`.
+    docker build -t fit-rate-desk-live-rates .
+    docker run --rm -p 8787:8787 fit-rate-desk-live-rates
 
 ## Deploy
 
-The repository root has a Render Blueprint in `render.yaml`. Import the repository as a Blueprint in Render and deploy its Docker web service. After deployment, check the service's `/health` endpoint and make sure the URL is `https://fit-rate-desk-live-rates-drishti.onrender.com` (or update `RATE_API_BASE` in the HTML if Render assigns a different address).
+`render.yaml` in the repository root describes the Render service. If Render does not deploy new commits by itself, use Manual Deploy, then Deploy latest commit. `/health` shows `"version":2` when this version is running.
 
-The shared HTML requests `/api/stay` on every hotel/date/occupancy change and again before continuing to the rate step. One-night official page requests are made for each night so the rate table can preserve night-by-night changes. The service reads one page at a time, with pictures switched off, because the free server is small; answers are reused for ten minutes unless `fresh=1` is sent. If a booking page does not clearly return rates or a date-specific unavailable message, the app leaves that night unchecked and blocks quote preparation.
-
-The Blueprint uses Render's free plan. Free services sleep after inactivity and can take about a minute to wake, so the first live search after a quiet period may wait. See [Render's free service limits](https://render.com/docs/free).
+Free services sleep after 15 idle minutes and take about a minute to wake.

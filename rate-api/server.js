@@ -14,6 +14,12 @@ const hotels = {
   5261: { brand: 'O', cfg: 'oberoi', theme: 'OberoiUdaivilas' },
   5276: { brand: 'O', cfg: 'OberoiRajvilas', theme: 'OberoiRajVilas' },
   5256: { brand: 'O', cfg: 'oberoi', theme: 'OberoiAmarvilas' },
+  5285: { brand: 'O', cfg: 'oberoi', theme: 'oberoi' },   // Vanyavilas, Ranthambore
+  5275: { brand: 'O', cfg: 'oberoi', theme: 'oberoi' },   // Sukhvilas, New Chandigarh
+  48143: { brand: 'O', cfg: 'oberoi', theme: 'oberoi' },  // Vindhyavilas, Bandhavgarh
+  97167: { brand: 'O', cfg: 'oberoi', theme: 'oberoi' },  // Rajgarh Palace, Khajuraho
+  5289: { brand: 'O', cfg: 'oberoi', theme: 'oberoi' },   // Cecil, Shimla
+  5255: { brand: 'O', cfg: 'oberoi', theme: 'oberoi' },   // Wildflower Hall, Shimla
   5281: { brand: 'T', theme: 'TridentGurgaon' },
   5278: { brand: 'T', theme: 'TridentBandraKurla' },
   5271: { brand: 'T', theme: 'InitialThemeTridentNew' },
@@ -23,172 +29,152 @@ const hotels = {
   5284: { brand: 'T', theme: 'TridentHyderabad' },
   5268: { brand: 'T', theme: 'TridentBhubaneswar' }
 };
-const cache = new Map();
-const hits = new Map();
 const CACHE_MS = 10 * 60000;
-const READ_MS = 80000;
+const READ_MS = 60000;
+const AT_ONCE = 2;
+const TEST = process.env.TEST_BOOKING_URL || '';
 
-// One browser and one context stay open so the booking site's scripts are reused, and pictures are
-// switched off. The free server is too small to load more than one page at a time, so reads queue.
+/* One browser stays open. It may reach only the two booking sites, so none of the
+   advertising and tracking scripts on those pages load, and pictures are off. */
 let contextPromise = null;
 function getContext() {
   contextPromise ||= (async () => {
-    const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-extensions', '--blink-settings=imagesEnabled=false'] });
+    const only = TEST ? 'EXCLUDE 127.0.0.1' : 'EXCLUDE res.oberoihotels.com, EXCLUDE res.tridenthotels.com';
+    const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-extensions',
+      '--blink-settings=imagesEnabled=false', `--host-resolver-rules=MAP * ~NOTFOUND, ${only}`] });
     browser.on('disconnected', () => { contextPromise = null; });
     return browser.newContext({ locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
   })().catch(e => { contextPromise = null; throw e; });
   return contextPromise;
 }
-let queue = Promise.resolve();
-function inTurn(job) {
-  const run = queue.then(job);
-  queue = run.catch(() => {});
-  return run;
-}
 
-function sendJson(res, status, data) {
-  res.status(status).set('Cache-Control', 'no-store').json(data);
-}
 function validDate(s) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return false;
   const d = new Date(`${s}T00:00:00Z`);
   return Number.isFinite(d.valueOf()) && d.toISOString().slice(0, 10) === s;
 }
-function buildUrl(id, hotel, arrive, depart, adults, rooms) {
+/* Always one room: for more, the site adds the rooms together in one price. */
+function buildUrl(id, hotel, arrive, depart, adults) {
   const q = new URLSearchParams({ adult: String(adults), arrive, chain: '24188', child: '0', currency: 'INR', depart,
-    hotel: String(id), level: 'hotel', locale: 'en-US', pagetype: 'others', productcurrency: 'INR', rooms: String(rooms),
+    hotel: String(id), level: 'hotel', locale: 'en-US', pagetype: 'others', productcurrency: 'INR', rooms: '1',
     theme: hotel.theme, themecode: hotel.theme });
-  if (hotel.brand === 'O') {
-    q.set('brand', 'OB');
-    q.set('config', hotel.cfg);
-    q.set('configcode', hotel.cfg);
+  if (hotel.brand === 'O') { q.set('brand', 'OB'); q.set('config', hotel.cfg); q.set('configcode', hotel.cfg); }
+  return `${TEST || `https://res.${hotel.brand === 'O' ? 'oberoihotels' : 'tridenthotels'}.com/`}?${q}`;
+}
+
+const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+const items = html => [...String(html || '').matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map(m => plain(m[1])).filter(Boolean);
+function kindOf(name, meals) {
+  if (/rack/i.test(name)) return 'rack';
+  if (/^room only/i.test(name)) return 'ro';
+  if (/^(room|bed)\s*(and|with|&|\+)\s*breakfast/i.test(name)) return 'bb';
+  if (/^best available rate/i.test(name)) return /suite/i.test(name) ? 'suite' : meals ? 'bb' : 'ro';
+  return 'offer';
+}
+function readPlans(json, id, dates) {
+  const detail = json?.ProductAvailabilityDetail, lists = json?.ContentLists || {};
+  if (!detail || !Array.isArray(detail.Prices)) throw new Error('The booking page sent an answer in a new format.');
+  if (String(detail.Hotel?.Id) !== String(id)) throw new Error('The booking page answered for a different hotel.');
+  const by = (list, key) => new Map((list || []).map(x => [x[key], x]));
+  const rooms = by(lists.RoomList, 'Code'), cats = by(lists.RoomCategoryList, 'CategoryCode'), rates = by(lists.RateList, 'Code'), cancels = by(lists.PolicyList?.CancelPolicy, 'Code');
+  const plans = [];
+  for (const { Product: p, Available, AvailableInventory } of detail.Prices) {
+    if (!Available || !p) continue;
+    const room = rooms.get(p.Room?.Code), rate = rates.get(p.Rate?.Code), day = new Map((p.Prices?.Daily || []).map(d => [String(d.Date).slice(0, 10), d.Price]));
+    const daily = dates.map(d => Number(day.get(d)?.Amount));
+    if (!room || !rate || daily.some(v => !(v > 0)) || dates.some(d => day.get(d).CurrencyCode !== 'INR')) continue;
+    const cat = cats.get(room.CategoryCode), name = plain(rate.Details?.DisplayName || rate.Name), inclusions = items(rate.Details?.Description);
+    const meals = /breakfast|meals/i.test(name + ' ' + inclusions.join(' '));
+    plans.push({ room: plain(cat ? cat.Name : room.Name), bed: cat ? plain(room.Name).replace(/\s+beds?$/i, '') : '', plan: name, kind: kindOf(name, meals), meals,
+      inclusions, daily, taxIncluded: p.Prices?.TaxesFeesIncluded === true, cancel: plain(cancels.get(p.CancelPolicy?.Code)?.Description).slice(0, 400), stock: Number(AvailableInventory) || 0 });
   }
-  const base = process.env.TEST_BOOKING_URL || `https://res.${hotel.brand === 'O' ? 'oberoihotels' : 'tridenthotels'}.com/`;
-  return `${base}?${q}`;
+  if (plans.length) return { status: 'rates', plans };
+  const fail = detail.LeastRestrictiveFailure;
+  if (detail.Prices.length && !fail) throw new Error('The booking page prices could not be read.');
+  return { status: /closed/i.test(fail?.ProductStatus || '') ? 'closed' : 'unavailable', on: String(fail?.Date || '').slice(0, 10), plans: [] };
 }
-function classifyRate(roomName, title, text) {
-  const t = `${title} ${text}`.toLowerCase();
-  if (/rack rate/.test(t)) return 'rack';
-  if (/suite/.test(roomName.toLowerCase()) && /best available rate/.test(t)) return 'suite';
-  if (/room only rate|room only$/.test(t)) return 'ro';
-  if (/room and breakfast rate|room with breakfast|breakfast rate/.test(t)) return 'bb';
-  return null;
-}
-function parseMoney(text) {
-  const m = text.match(/₹\s*([\d,]+)(?:\.\d{1,2})?/);
-  return m ? Number(m[1].replaceAll(',', '')) : null;
-}
-async function scrape(id, hotel, arrive, depart, adults, rooms) {
-  const page = await (await getContext()).newPage();
-  try {
-    await page.goto(buildUrl(id, hotel, arrive, depart, adults, rooms), { waitUntil: 'commit', timeout: 40000 });
-    await page.waitForFunction(() => document.querySelector('[id^="auto-parent-card-"]') ||
-      /we are closed on|not available|no rooms? available|no availability/i.test(document.body?.innerText || ''), null, { timeout: READ_MS - 10000, polling: 500 }).catch(() => {});
-    await page.waitForTimeout(300);
-    const data = await page.evaluate(() => {
-      const visible = el => !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length);
-      const headingText = el => Array.from(el.querySelectorAll('h1,h2,h3,h4,h5,h6')).map(h => h.innerText.trim()).filter(Boolean);
-      const cards = Array.from(document.querySelectorAll('[id^="auto-parent-card-"]')).filter(visible);
-      const rooms = cards.map(card => {
-        const heads = headingText(card);
-        const name = heads.find(h => !/^details for\b/i.test(h)) || '';
-        const plans = Array.from(card.querySelectorAll('[id^="auto-child-card-"]')).filter(visible).map(plan => ({
-          title: headingText(plan).find(h => /^details for\b/i.test(h)) || '',
-          text: plan.innerText || '',
-          includes: Array.from(plan.querySelectorAll('li')).map(item => item.innerText.trim()).filter(Boolean)
-        }));
-        return { name, plans };
-      }).filter(x => x.name);
-      return { rooms, body: document.body.innerText || '', pageTitle: document.title };
-    });
-    const categories = [];
-    for (const room of data.rooms) {
-      let ro = null, bb = null, suite = null, incRo = '', incBb = '';
-      for (const plan of room.plans) {
-        const type = classifyRate(room.name, plan.title, plan.text);
-        const price = parseMoney(plan.text);
-        if (price == null) continue;
-        const includes = plan.includes || [];
-        if (type === 'ro') { ro = price; incRo = includes.join(', '); }
-        else if (type === 'bb') { bb = price; incBb = includes.join(', '); }
-        else if (type === 'suite') suite = price;
-      }
-      if (ro != null || bb != null) categories.push([room.name, ro, bb, '', incRo, incBb]);
-      else if (suite != null) categories.push([room.name, null, suite, 'suite', '', 'Accommodation, Daily breakfast, Internet access']);
-    }
-    if (categories.length) return { status: 'rates', date: arrive, fetchedAt: new Date().toISOString(), source: buildUrl(id, hotel, arrive, depart, adults, rooms), categories };
-    const body = data.body;
-    const dateText = new Date(`${arrive}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    const explicitDateUnavailable = body.includes(dateText) && /not available|no rooms? available|no availability/i.test(body);
-    if (explicitDateUnavailable) return { status: 'soldout', date: arrive, fetchedAt: new Date().toISOString(), source: buildUrl(id, hotel, arrive, depart, adults, rooms), categories: [] };
-    if (/we are closed on|closed for (?:upgradation|renovation)|temporarily closed/i.test(body)) return { status: 'closed', date: arrive, fetchedAt: new Date().toISOString(), source: buildUrl(id, hotel, arrive, depart, adults, rooms), categories: [] };
-    return { status: 'not_checked', date: arrive, fetchedAt: new Date().toISOString(), source: buildUrl(id, hotel, arrive, depart, adults, rooms), categories: [], message: 'The official page returned no room cards and did not confirm a sold-out result.' };
-  } finally {
-    await page.close().catch(() => {});
+
+/* Opens the official page and takes the rates from the search the page itself makes. */
+async function readStay(id, hotel, arrive, depart, adults, dates) {
+  const context = await getContext();
+  for (let attempt = 0; ; attempt++) {
+    const page = await context.newPage();
+    try {
+      const answer = page.waitForResponse(r => r.url().includes('/getProductAvailability') && r.request().method() === 'POST', { timeout: READ_MS });
+      answer.catch(() => {});
+      await page.goto(buildUrl(id, hotel, arrive, depart, adults), { waitUntil: 'commit', timeout: READ_MS });
+      const res = await answer;
+      if (res.ok()) return { ...readPlans(await res.json(), id, dates), fetchedAt: new Date().toISOString() };
+      if (attempt || res.status() !== 401) throw new Error(`The booking page answered ${res.status()}.`);
+      await context.clearCookies(); // the visit had expired: open the page again as a new visitor
+    } finally { await page.close().catch(() => {}); }
   }
 }
-function allowedOrigin(origin) {
-  return !origin || origin === 'null' || allowedOrigins.includes(origin);
+
+let active = 0;
+const waiting = [], cache = new Map(), hits = new Map(), jobs = new Map();
+function next() {
+  while (active < AT_ONCE && waiting.length) {
+    const job = waiting.shift();
+    if (!job.people) { jobs.delete(job.key); job.resolve(null); continue; } // everyone has moved on
+    active++;
+    job.run().then(job.resolve, job.reject).finally(() => { active--; jobs.delete(job.key); next(); });
+  }
 }
-app.use((req, res, next) => {
+function stay(key, run) {
+  let job = jobs.get(key);
+  if (!job) {
+    job = { key, run, people: 0 };
+    job.done = new Promise((resolve, reject) => { job.resolve = resolve; job.reject = reject; });
+    job.done.catch(() => {});
+    jobs.set(key, job); waiting.push(job);
+  }
+  return job;
+}
+
+function sendJson(res, status, data) { res.status(status).set('Cache-Control', 'no-store').json(data); }
+app.use((req, res, nextStep) => {
   const origin = req.headers.origin;
-  if (origin && !allowedOrigin(origin)) return sendJson(res, 403, { error: 'This site is not allowed to use the rate connector.' });
+  if (origin && origin !== 'null' && !allowedOrigins.includes(origin)) return sendJson(res, 403, { error: 'This site is not allowed to use the rate connector.' });
   res.set('Access-Control-Allow-Origin', origin && origin !== 'null' ? origin : '*');
   res.set('Vary', 'Origin');
   res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.set('Access-Control-Allow-Headers', 'Content-Type');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
-  next();
+  nextStep();
 });
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'FIT Rate Desk live rates' }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'FIT Rate Desk live rates', version: 2 }));
 app.get('/api/stay', async (req, res) => {
-  const id = Number(req.query.hotel);
-  const h = hotels[id];
-  const arrive = String(req.query.arrive || '');
-  const depart = String(req.query.depart || '');
-  const adults = Number(req.query.adults || 2);
-  const rooms = Number(req.query.rooms || 1);
-  const length = (new Date(`${depart}T00:00:00Z`) - new Date(`${arrive}T00:00:00Z`)) / 86400000;
-  if (!h || !validDate(arrive) || !validDate(depart) || !Number.isInteger(length) || length < 1 || length > 31 || !Number.isInteger(adults) || adults < 1 || adults > 8 || !Number.isInteger(rooms) || rooms < 1 || rooms > 5) {
-    return sendJson(res, 400, { error: 'Choose a supported hotel, a 1–31 night stay, 1–8 adults, and 1–5 rooms.' });
+  const id = Number(req.query.hotel), hotel = hotels[id], arrive = String(req.query.arrive || ''), depart = String(req.query.depart || '');
+  const adults = Number(req.query.adults || 2), need = Math.max(1, Math.floor(Number(req.query.need)) || 1);
+  const length = (Date.parse(`${depart}T00:00:00Z`) - Date.parse(`${arrive}T00:00:00Z`)) / 86400000;
+  if (!hotel || !validDate(arrive) || !validDate(depart) || !Number.isInteger(length) || length < 1 || length > 31 || !Number.isInteger(adults) || adults < 1 || adults > 8) {
+    return sendJson(res, 400, { error: 'Choose a supported hotel, a stay of 1 to 31 nights, and 1 to 8 adults per room.' });
   }
-  const ip = req.ip || 'unknown';
-  const now = Date.now();
-  const prior = (hits.get(ip) || []).filter(t => now - t < 60000);
-  if (prior.length >= 40) return sendJson(res, 429, { error: 'Rate checks are temporarily limited. Try again in a minute.' });
+  const now = Date.now(), ip = req.ip || 'unknown', prior = (hits.get(ip) || []).filter(t => now - t < 60000);
+  if (prior.length >= 40) return sendJson(res, 429, { error: 'Too many searches at once. Try again in a minute.' });
   prior.push(now); hits.set(ip, prior);
   if (hits.size > 1000) for (const [k, v] of hits) if (now - v[v.length - 1] > 60000) hits.delete(k);
-  if (cache.size > 2000) for (const [k, v] of cache) if (now - v.time > CACHE_MS) cache.delete(k);
-  let gone = false;
-  res.on('close', () => { if (!res.writableEnded) gone = true; });
+  if (cache.size > 300) for (const [k, v] of cache) if (now - v.time > CACHE_MS) cache.delete(k);
+
+  const dates = Array.from({ length }, (_, i) => new Date(Date.parse(`${arrive}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10));
+  const key = [id, arrive, depart, adults].join('|'), hit = cache.get(key);
+  const answer = value => sendJson(res, 200, { version: 2, hotel: id, arrive, depart, dates, source: buildUrl(id, hotel, arrive, depart, adults), ...value,
+    plans: value.plans.map(({ stock, ...p }) => ({ ...p, enough: stock >= need })) });
+  if (hit && req.query.fresh !== '1' && now - hit.time < CACHE_MS) return answer(hit.value);
+
+  const job = stay(key, async () => { const value = await readStay(id, hotel, arrive, depart, adults, dates); cache.set(key, { time: Date.now(), value }); return value; });
+  job.people++;
+  let here = true;
+  const leave = () => { if (here) { here = false; job.people--; } };
+  res.on('close', leave);
+  next();
   try {
-    const dates = Array.from({ length }, (_, i) => {
-      const d = new Date(`${arrive}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + i); return d.toISOString().slice(0, 10);
-    });
-    const nights = new Array(dates.length);
-    let cursor = 0;
-    async function worker() {
-      while (cursor < dates.length) {
-        const ix = cursor++;
-        const date = dates[ix];
-        const key = `${id}|${date}|${adults}|${rooms}`;
-        const cached = cache.get(key);
-        if (cached && req.query.fresh !== '1' && now - cached.time < CACHE_MS) nights[ix] = { ...cached.value, cached: true };
-        else {
-          // Skip the work if the person has already moved on to another search.
-          const value = await inTurn(() => gone ? null : scrape(id, h, date, dates[ix + 1] || depart, adults, rooms));
-          if (!value) return;
-          if (value.status !== 'not_checked') cache.set(key, { time: Date.now(), value });
-          nights[ix] = value;
-        }
-      }
-    }
-    await worker();
-    if (gone) return;
-    return sendJson(res, 200, { status: 'ok', hotel: id, arrive, depart, fetchedAt: new Date().toISOString(), nights });
+    const value = await job.done;
+    if (here && value) answer(value);
   } catch (e) {
-    if (gone) return;
-    return sendJson(res, 502, { error: 'The hotel booking page could not be read right now. Retry or open its official page.', detail: String(e.message || e).slice(0, 240) });
+    console.error('Rate read failed', key, e.message);
+    if (here) sendJson(res, 502, { error: 'The hotel booking page could not be read right now. Try again, or open its official page.' });
   }
 });
 app.listen(port, '0.0.0.0', () => { console.log(`FIT Rate Desk live API listening on ${port}`); getContext().catch(e => console.error('Browser did not start:', e.message)); });
