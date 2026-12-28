@@ -62,11 +62,17 @@ td input{margin:0;padding:6px 8px}
 .hand{margin:18px 0}.hand summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:600}
 .pickbar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));margin:16px 0 0;align-items:center;justify-content:space-between}.pickbar .btn{margin:0}
 @media(max-width:560px){.pl{grid-template-columns:24px minmax(0,1fr)}.pl .amt{grid-column:2;text-align:left}}
+body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
+#gate{max-width:420px;margin:24px auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow)}#gate label{margin:0 0 14px}#gate .btn{width:100%;margin:4px 0 0}#gate .note{min-height:1.4em}
 </style>
 </head>
-<body>
-<header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><div><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button></div></div></header>
+<body class="shut">
+<header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><div><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button><button class="btn alt" id="leave" type="button" hidden>Sign out</button></div></div></header>
 <main>
+<form id="gate"><h2>Sign in</h2><p class="sub">Use the name and passcode you were given.</p>
+<label>Name<input id="who" autocomplete="username" autocapitalize="none" required></label>
+<label>Passcode<input id="code" type="password" autocomplete="current-password" required></label>
+<button class="btn" id="enter">Sign in</button><p class="note" id="gatemsg" role="status"></p></form>
 <section class="step active" id="s1">
 <h2>1. Enquiry</h2><p class="sub">Details from the guest’s email or call.</p>
 <div class="grid">
@@ -145,6 +151,19 @@ function roomName(p){return p.room+(p.bed?" ("+p.bed+")":"")}
 function planLabel(p){return p.kind=="ro"?"Room only":p.kind=="bb"?"With breakfast":p.plan}
 function officialUrl(){var h=cur();return "https://res."+(h.b=="O"?"oberoihotels":"tridenthotels")+".com/?adult="+num("pax",1,8,2)+"&arrive="+$("cin").value+(h.b=="O"?"&brand=OB&config=oberoi&configcode=oberoi&theme=oberoi&themecode=oberoi":"")+"&chain=24188&child=0&currency=INR&depart="+$("cout").value+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1"}
 
+/* ---- sign-in: the rate service checks it, this screen only asks ---- */
+var KEY="fit-rate-desk.session",session=null;
+try{session=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function keep(v){session=v;try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
+function enter(){document.body.classList.remove("shut");$("leave").hidden=!session;if(session)$("leave").textContent="Sign out "+session.name;find()}
+function shut(msg){keep(null);if(search){search.stop.abort();search=null}clearTimeout(timer);clearInterval(ticker);document.body.classList.add("shut");$("leave").hidden=true;$("gatemsg").textContent=msg||"";scrollTo(0,0)}
+$("gate").onsubmit=async function(e){e.preventDefault();var b=$("enter"),t=Date.now(),tick=setInterval(function(){if(Date.now()-t>5000)$("gatemsg").textContent="Waking the rate service. This can take about a minute."},1000);b.disabled=true;$("gatemsg").textContent="Signing in…";
+try{var r=await fetch(RATE_API_BASE+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("who").value,code:$("code").value})}),j=await r.json().catch(function(){return {}});
+if(r.ok&&j.token){keep({name:j.name,token:j.token});$("code").value="";$("gatemsg").textContent="";enter()}else{$("gatemsg").textContent=j.error||"The rate service did not answer. Try again.";$("code").value="";$("code").focus()}}
+catch(x){$("gatemsg").textContent="Could not reach the rate service. Check your connection and try again."}finally{clearInterval(tick);b.disabled=false}};
+/* Signing out reloads, which also clears the guest details on screen. */
+$("leave").onclick=function(){keep(null);location.reload()};
+
 /* ---- live rates: one search covers the whole stay ---- */
 var plans=[],picks=[],stay=null,search=null,timer=null,ticker=null;
 function say(t){$("status").textContent=t}
@@ -156,7 +175,7 @@ if(!(Number.isInteger(p)&&p>=1&&p<=8))return "Adults per room must be 1 to 8.";i
 function fromOld(data){var n=data.nights.length,map={},order=[];data.nights.forEach(function(x,k){(x.categories||[]).forEach(function(c){[["ro",1],["bb",2]].forEach(function(y){if(!(c[y[1]]>0))return;var kind=c[3]=="suite"?"suite":c[3]=="rack"?"rack":y[0],key=c[0]+"|"+y[0];if(!map[key]){map[key]={room:c[0],bed:"",plan:kind=="suite"?"Best Available Rate (Suites)":kind=="rack"?"Rack Rate":"",kind:kind,meals:y[0]=="bb",inclusions:String(c[y[1]+3]||"").split(", ").filter(Boolean),daily:Array(n).fill(null),enough:true,cancel:""};order.push(key)}map[key].daily[k]=c[y[1]]})})});
 return {status:"rates",fetchedAt:data.fetchedAt,plans:order.map(function(k){return map[k]}).filter(function(p){return p.daily.every(Boolean)})}}
 async function ask(url,signal){for(var attempt=0;;attempt++){var stop=new AbortController(),quit=function(){stop.abort()},t=setTimeout(quit,100000);signal.addEventListener("abort",quit);
-try{var r=await fetch(url,{signal:stop.signal}),j=await r.json().catch(function(){return {}});if(r.ok)return j;if(r.status<500||attempt)throw Object.assign(new Error(j.error||"The rate service did not answer."),{final:true})}
+try{var r=await fetch(url,{signal:stop.signal,headers:session?{Authorization:"Bearer "+session.token}:{}}),j=await r.json().catch(function(){return {}});if(r.ok)return j;if(r.status===401)throw Object.assign(new Error("Sign in again."),{final:true,out:true});if(r.status<500||attempt)throw Object.assign(new Error(j.error||"The rate service did not answer."),{final:true})}
 catch(e){if(signal.aborted||e.final||attempt)throw e}finally{clearTimeout(t);signal.removeEventListener("abort",quit)}
 await new Promise(function(ok){setTimeout(ok,1500)})}}
 function find(force){var bad=problem(),key=searchKey();if(bad){say(bad);return Promise.resolve(false)}
@@ -170,7 +189,7 @@ if(s!==search)return false;clearInterval(ticker);s.busy=false;if(d.nights)d=from
 plans=d.plans||[];picks=[];stay=d;s.at=Date.now();
 if(!plans.length){say(d.status=="closed"?h.n+" shows as closed"+(d.on?" on "+fd(d.on):"")+". Check with the hotel.":"No rooms are available online for this stay"+(d.on?" (from "+fd(d.on)+")":"")+". Try other dates, or check with the hotel.");return false}
 s.ok=true;var rn={};plans.forEach(function(p){rn[roomName(p)]=1});say("Found "+count(plans.length,"plan")+" across "+count(Object.keys(rn).length,"room type")+" in "+Math.max(1,Math.round((Date.now()-began)/1000))+"s.");drawList();return true
-}catch(e){if(s!==search)return false;clearInterval(ticker);s.busy=false;plans=[];picks=[];stay=null;drawList();say("Could not read live rates: "+(e.name=="AbortError"?"the search took too long":e instanceof TypeError?"no connection to the rate service":String(e.message).replace(/\.$/,""))+". Try again, or open the official page and add a rate by hand.");$("go1").dataset.fail="1";return false}})();return s.done}
+}catch(e){if(s!==search)return false;clearInterval(ticker);if(e.out){shut("Your sign-in has ended. Sign in again.");return false}s.busy=false;plans=[];picks=[];stay=null;drawList();say("Could not read live rates: "+(e.name=="AbortError"?"the search took too long":e instanceof TypeError?"no connection to the rate service":String(e.message).replace(/\.$/,""))+". Try again, or open the official page and add a rate by hand.");$("go1").dataset.fail="1";return false}})();return s.done}
 function soon(){clearTimeout(timer);if(search&&search.busy){search.stop.abort();search=null;clearInterval(ticker)}if(problem()){say(problem());return}say("");timer=setTimeout(function(){find()},600)}
 
 /* ---- step 2: every room and plan ---- */
@@ -234,7 +253,7 @@ $("cmail").innerHTML=para("Dear "+Q.guest+",")+para("Thank you for confirming. Y
 
 /* ---- wiring ---- */
 $("hotel").innerHTML=["O","T"].map(function(b){return "<optgroup label='"+(b=="O"?"Oberoi":"Trident")+"'>"+H.map(function(h,i){return h.b==b?"<option value='"+i+"'>"+esc(h.n)+"</option>":""}).join("")+"</optgroup>"}).join("");
-function brand(){document.body.className=cur().b=="T"?"trident":"";$("ttl").textContent="FIT Rate Desk · "+cur().n}
+function brand(){document.body.classList.toggle("trident",cur().b=="T");$("ttl").textContent="FIT Rate Desk · "+cur().n}
 $("hotel").onchange=function(){brand();stale(1);soon()};
 $("cin").onchange=function(){if($("cin").value){$("cout").min=addDays($("cin").value,1);if(!($("cout").value>$("cin").value))$("cout").value=addDays($("cin").value,1)}stale(1);soon()};
 $("cout").onchange=$("pax").onchange=$("nrooms").onchange=function(){stale(1);soon()};
@@ -260,7 +279,8 @@ $("oopen").onclick=function(){mail("omail","occ@example.com")};
 $("copen").onclick=function(){mail("cmail",$("gmail").value)};
 var installEvent=null,installButton=$("installApp");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvent=e;installButton.hidden=false});installButton.onclick=async function(){if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;installButton.hidden=true};window.addEventListener("appinstalled",function(){installButton.hidden=true});if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
 
-$("cin").min=today();$("cin").value=addDays(today(),1);$("cout").min=$("cout").value=addDays(today(),2);brand();gates();drawList();find();
+$("cin").min=today();$("cin").value=addDays(today(),1);$("cout").min=$("cout").value=addDays(today(),2);brand();gates();drawList();
+if(session)enter();else fetch(RATE_API_BASE+"/health").then(function(r){return r.json()}).then(function(j){if(j.ok&&!j.login&&!session)enter()}).catch(function(){});
 </script>
 </body>
 </html>

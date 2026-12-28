@@ -8,6 +8,15 @@ This service opens the official Oberoi or Trident booking page for a hotel, stay
 - Answers are reused for ten minutes, unless `fresh=1` is sent.
 - A closed or unavailable stay is reported only when the booking page says so. If the page changes format, the service returns an error instead of guessing.
 
+## Logins
+
+Every rate request needs a sign-in. Set `LOGINS` in Render under Environment, one person per line:
+
+    drishti:a-long-passcode
+    riya:another-passcode
+
+Names ignore capitals. Passcodes need 8 or more characters and cannot contain a comma. Removing a line, or changing a passcode, signs that person out once the service restarts. Ten wrong tries lock a name for 15 minutes. Never put real logins in this repository. With no logins set, the service gives out no rates.
+
 ## Request
 
 `/api/stay?hotel=5272&arrive=2027-02-09&depart=2027-02-11&adults=2&need=2`
@@ -17,10 +26,10 @@ This service opens the official Oberoi or Trident booking page for a hotel, stay
 ## Run locally
 
     docker build -t fit-rate-desk-live-rates .
-    docker run --rm -p 8787:8787 fit-rate-desk-live-rates
+    docker run --rm -p 8787:8787 -e LOGINS="test:test-passcode" fit-rate-desk-live-rates
 
 ## Deploy
 
-`render.yaml` in the repository root describes the Render service. If Render does not deploy new commits by itself, use Manual Deploy, then Deploy latest commit. `/health` shows `"version":2` when this version is running.
+`render.yaml` in the repository root describes the Render service. If Render does not deploy new commits by itself, use Manual Deploy, then Deploy latest commit. `/health` shows `"version":3` when this version is running.
 
 Free services sleep after 15 idle minutes and take about a minute to wake.

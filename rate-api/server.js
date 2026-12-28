@@ -1,5 +1,6 @@
 import express from 'express';
 import { chromium } from 'playwright';
+import { createHash, createHmac, scryptSync, timingSafeEqual } from 'node:crypto';
 
 const app = express();
 app.set('trust proxy', 1); // Render's proxy: limit requests per visitor, not for everyone together
@@ -138,19 +139,65 @@ function stay(key, run) {
   return job;
 }
 
+/* Sign-in. LOGINS is set in Render only, never in this public repository: one "name:passcode" per line.
+   Each person's session is signed with a key made from their own passcode, so removing
+   someone or changing their passcode ends their sessions and nobody else's. */
+const DAYS = 30;
+const people = new Map();
+for (const line of (process.env.LOGINS || '').split(/[\n,]/)) {
+  const at = line.indexOf(':');
+  if (at < 1) continue;
+  const name = line.slice(0, at).trim(), code = line.slice(at + 1).trim(), id = name.toLowerCase();
+  if (code.length < 8) { console.error(`The passcode for ${name} is under 8 characters, so that login is off.`); continue; }
+  people.set(id, { name, code, key: scryptSync(code, 'fit-rate-desk|' + id, 32) });
+}
+if (!people.size) console.error('No logins are set. Add LOGINS in Render. Until then, no one can read rates.');
+const digest = v => createHash('sha256').update(String(v)).digest();
+const same = (a, b) => timingSafeEqual(digest(a), digest(b));
+const seal = (body, key) => createHmac('sha256', key).update(body).digest('base64url');
+function makeToken(id) {
+  const body = Buffer.from(JSON.stringify([id, Date.now() + DAYS * 86400000])).toString('base64url');
+  return `${body}.${seal(body, people.get(id).key)}`;
+}
+function whoIs(req) {
+  const [body, mark] = String(req.headers.authorization || '').replace(/^Bearer /, '').split('.');
+  if (!body || !mark) return null;
+  try {
+    const [id, until] = JSON.parse(Buffer.from(body, 'base64url').toString()), person = people.get(id);
+    return person && until > Date.now() && same(mark, seal(body, person.key)) ? person : null;
+  } catch { return null; }
+}
+const misses = new Map();
+function blocked(key, limit) { const m = misses.get(key); if (m && m.until < Date.now()) misses.delete(key); return (misses.get(key)?.n || 0) >= limit; }
+function miss(key) {
+  if (misses.size > 5000) for (const [k, v] of misses) if (v.until < Date.now()) misses.delete(k);
+  const m = misses.get(key) || { n: 0, until: Date.now() + 15 * 60000 }; m.n++; misses.set(key, m);
+}
+
 function sendJson(res, status, data) { res.status(status).set('Cache-Control', 'no-store').json(data); }
 app.use((req, res, nextStep) => {
   const origin = req.headers.origin;
   if (origin && origin !== 'null' && !allowedOrigins.includes(origin)) return sendJson(res, 403, { error: 'This site is not allowed to use the rate connector.' });
   res.set('Access-Control-Allow-Origin', origin && origin !== 'null' ? origin : '*');
   res.set('Vary', 'Origin');
-  res.set('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  res.set('Access-Control-Max-Age', '86400');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   nextStep();
 });
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'FIT Rate Desk live rates', version: 2 }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'FIT Rate Desk live rates', version: 3, login: true }));
+app.post('/api/login', express.json({ limit: '2kb' }), (req, res) => {
+  if (!people.size) return sendJson(res, 503, { error: 'Logins are not set up yet. Ask the app owner.' });
+  const id = String(req.body?.name || '').trim().toLowerCase().slice(0, 100), code = String(req.body?.code || '').trim(), person = people.get(id);
+  if (blocked('name ' + id, 10) || blocked('ip ' + req.ip, 40)) return sendJson(res, 429, { error: 'Too many wrong tries. Wait 15 minutes.' });
+  const right = same(code, person ? person.code : 'no such person ' + Math.random());
+  if (!person || !right) { miss('name ' + id); miss('ip ' + req.ip); return sendJson(res, 401, { error: 'That name or passcode is not right.' }); }
+  misses.delete('name ' + id);
+  sendJson(res, 200, { name: person.name, token: makeToken(id) });
+});
 app.get('/api/stay', async (req, res) => {
+  if (!whoIs(req)) return sendJson(res, 401, { error: 'Sign in to read rates.' });
   const id = Number(req.query.hotel), hotel = hotels[id], arrive = String(req.query.arrive || ''), depart = String(req.query.depart || '');
   const adults = Number(req.query.adults || 2), need = Math.max(1, Math.floor(Number(req.query.need)) || 1);
   const length = (Date.parse(`${depart}T00:00:00Z`) - Date.parse(`${arrive}T00:00:00Z`)) / 86400000;
@@ -183,4 +230,5 @@ app.get('/api/stay', async (req, res) => {
     if (here) sendJson(res, 502, { error: 'The hotel booking page could not be read right now. Try again, or open its official page.' });
   }
 });
+app.use((err, _req, res, _next) => sendJson(res, err.status === 413 || err.status === 400 ? 400 : 500, { error: 'That request could not be read.' }));
 app.listen(port, '0.0.0.0', () => { console.log(`FIT Rate Desk live API listening on ${port}`); getContext().catch(e => console.error('Browser did not start:', e.message)); });
