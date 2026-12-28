@@ -118,7 +118,10 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <section class="step locked" id="s4">
 <h2>4. Booking handover</h2><p class="sub">Choose the option the guest confirmed.</p>
 <label style="max-width:320px">Confirmed option<select id="plan"></select></label>
+<label style="max-width:320px;margin-top:14px">Channel<select id="chan"></select></label>
+<p class="note" id="channote" role="status"></p>
 <label style="margin-top:14px">Email to OCC: subject<input id="omails"></label>
+<p class="note" id="occnote"></p>
 <div class="mail" id="omail" contenteditable="true" role="textbox" aria-label="Email to OCC"></div>
 <button class="btn alt" data-copy="omail">Copy OCC email</button><button class="btn alt" id="oopen">Copy and open mail app</button>
 <label style="margin-top:14px">Guest confirmation (no BAR or discount shown): subject<input id="cmails"></label>
@@ -136,6 +139,8 @@ var H=[
 {n:"The Oberoi Sukhvilas, New Chandigarh",b:"O",id:5275},{n:"The Oberoi Vindhyavilas, Bandhavgarh",b:"O",id:48143},{n:"The Oberoi Rajgarh Palace, Khajuraho",b:"O",id:97167},{n:"The Oberoi Cecil, Shimla",b:"O",id:5289},{n:"Wildflower Hall, An Oberoi Resort, Shimla",b:"O",id:5255},
 {n:"Trident, Gurgaon",b:"T",id:5281},{n:"Trident, Bandra Kurla, Mumbai",b:"T",id:5278},{n:"Trident, Nariman Point, Mumbai",b:"T",id:5271},{n:"Trident, Chennai",b:"T",id:5260},{n:"Trident, Hyderabad",b:"T",id:5284},{n:"Trident, Bhubaneswar",b:"T",id:5268},{n:"Trident, Agra",b:"T",id:5263},{n:"Trident, Udaipur",b:"T",id:5262}];
 var RATE_API_BASE=(new URLSearchParams(location.search).get("ratesApi")||window.FIT_RATE_API_BASE||"https://fit-rate-desk-live-rates-drishti.onrender.com").replace(/\/+$/,"");
+/* Channel codes, and the hotels each one belongs to. Hotels not listed have no set channel, so the person chooses. */
+var CHANNELS=[["RSG","Gurgaon",[5272,5281]],["RSN","New Delhi",[5280]],["RSM","South Mumbai",[5270,5271]],["RNM","North Mumbai",[5278]],["RSB","Bengaluru",[5269]],["RSH","Hyderabad",[5284]],["RSP","Pune",[]],["RSA","Ahmedabad",[]],["RSE","Kolkata",[]],["RSC","Chennai",[5260]]];
 var KIND={ro:"BAR",bb:"BAR",suite:"Suite BAR",offer:"Offer",rack:"Rack rate"};
 var $=function(i){return document.getElementById(i)};
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
@@ -216,21 +221,21 @@ function stale(from){var s=[0,$("s1"),$("s2"),$("s3"),$("s4")];$("ok1").checked=
 if(s[from+1].classList.contains("locked"))return;s[from].className="step active";for(var i=from+1;i<5;i++)s[i].className="step locked"}
 function gates(){
 ["qmail","qopen"].forEach(function(k){var b=k=="qmail"?document.querySelector('[data-copy="qmail"]'):$(k);b.disabled=!$("ok1").checked});
-[document.querySelector('[data-copy="omail"]'),document.querySelector('[data-copy="cmail"]'),$("oopen"),$("copen")].forEach(function(b){b.disabled=!$("ok2").checked});
+[document.querySelector('[data-copy="omail"]'),document.querySelector('[data-copy="cmail"]'),$("oopen"),$("copen")].forEach(function(b){b.disabled=!$("ok2").checked});if(!$("chan").value)document.querySelector('[data-copy="omail"]').disabled=$("oopen").disabled=true;
 $("go3").disabled=!($("ok1").checked&&Q.sel&&Q.sel.length)}
 function open2(i){$("s"+(i-1)).className="step done";$("s"+i).className="step active";$("s"+i).scrollIntoView({behavior:"smooth"})}
 var Q={};
 function table(head,body){var c="border:1px solid #8a8378;padding:6px 8px;vertical-align:top;text-align:left";
 return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'><tr>"+head.map(function(h){return "<th style='"+c+";background:#f1e9d7'>"+esc(h)+"</th>"}).join("")+"</tr>"+body.map(function(r){return "<tr>"+r.map(function(v){return "<td style='"+c+"'>"+esc(v)+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
 function vgrid(rows){var c="border:1px solid #8a8378;padding:6px 10px;vertical-align:top;text-align:left";
-return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'>"+rows.map(function(x){return "<tr><th style='"+c+";background:#f1e9d7'>"+esc(x[0])+"</th><td style='"+c+"'>"+esc(x[1])+"</td></tr>"}).join("")+"</table>"}
+return "<table style='min-width:0;border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'>"+rows.map(function(x){return "<tr><th style='"+c+";background:#f1e9d7'>"+esc(x[0])+"</th><td style='"+c+"'>"+esc(x[1])+"</td></tr>"}).join("")+"</table>"}
 function para(t){return "<p style='margin:0 0 10px'>"+esc(t).replace(/\n/g,"<br>")+"</p>"}
 function inclusions(p){var a=p.inclusions.length?p.inclusions.filter(function(x){return !/^(preferential rate|minimum stay)/i.test(x)}):["Accommodation","Internet access"].concat(p.meals?["Breakfast"]:[]),x=$("incl").value.trim();if(x)a.push(x);return a.join(", ")}
 var HEAD=["Check-in","Check-out","Hotel","Rooms","Room category","Rate per room per night (excl. tax)","Rate per room per night (incl. tax)","Inclusions","Total (incl. tax)"];
 function offerRow(q){var avg=q.m.varies?" (average)":"";return [fd(Q.cin),fd(Q.cout),Q.hotel,Q.rooms,roomName(q.p),inr(q.m.net)+avg,inr(q.m.gross)+avg+" incl. "+Q.tax+"% tax",inclusions(q.p),inr(q.m.grandTotal)]}
 function nightNote(q){return q.m.varies?para(roomName(q.p)+", "+planLabel(q.p)+", night by night per room (excl. tax): "+q.m.nightly.map(function(v,k){return fd(addDays(Q.cin,k))+": "+inr(v)}).join("; ")):""}
 function quote(){
-Q={cin:$("cin").value,cout:$("cout").value,hotel:cur().n,guest:$("gname").value.trim(),n:nights(),d:num("disc",0,100,0),tax:num("tax",0,100,0),rooms:Math.floor(num("nrooms",1,50,1)),pax:num("pax",1,8,2)};
+Q={cin:$("cin").value,cout:$("cout").value,hotel:cur().n,id:cur().id,guest:$("gname").value.trim(),n:nights(),d:num("disc",0,100,0),tax:num("tax",0,100,0),rooms:Math.floor(num("nrooms",1,50,1)),pax:num("pax",1,8,2)};
 Q.sel=picks.map(function(i){return {p:plans[i],m:money(plans[i])}});
 $("qsub").textContent=Q.hotel+" · "+fd(Q.cin)+" to "+fd(Q.cout)+" · "+count(Q.n,"night")+" · "+Q.d+"% off · "+count(Q.rooms,"room")+" · "+Q.tax+"% tax";
 var warn=[];Q.sel.forEach(function(q){warnings(q.p).forEach(function(w){var t=roomName(q.p)+", "+planLabel(q.p)+": "+w;if(warn.indexOf(t)<0)warn.push(t)})});
@@ -246,13 +251,21 @@ function handover(){
 var q=Q.sel[+$("plan").value];if(!q)return;var p=q.p,m=q.m,avg=m.varies?" (average)":"";
 $("ok2").checked=false;$("done").textContent="";gates();
 $("omails").value="FIT booking request, "+Q.guest+", "+fd(Q.cin);
-$("omail").innerHTML=para("Dear OCC team,")+para("Please process the following FIT reservation. The guest has confirmed the offered rate.")+
-vgrid([["Guest",Q.guest],["Guest email",$("gmail").value],["Hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Nights",Q.n],["Rooms",Q.rooms],["Adults per room",Q.pax],["Room category",roomName(p)],["Meal plan",planLabel(p)],["Rate type",KIND[p.kind]],[KIND[p.kind]+" per room per night",inr(m.bar)+avg],["Discount",Q.d+"%"],["Net rate per room per night",inr(m.net)+avg],["Rate incl. "+Q.tax+"% tax",inr(m.gross)+avg],["Total excl. tax",inr(m.total)],["Total incl. tax",inr(m.grandTotal)],["Inclusions",inclusions(p)]].concat(p.cancel?[["Cancellation policy",p.cancel]]:[]))+nightNote(q)+
-para("Kindly share the confirmation number once processed.")+para("Regards,\nSales Management Associate");
+var own=CHANNELS.filter(function(c){return c[2].indexOf(Q.id)>=0})[0];$("chan").value=own?own[0]:"";$("channote").textContent=own?"":"No channel is set for this hotel. Choose one to finish the OCC email.";occ();
 $("cmails").value="Reservation confirmed, "+Q.hotel;
 $("cmail").innerHTML=para("Dear "+Q.guest+",")+para("Thank you for confirming. Your reservation is being processed with the details below. Our reservations team will share your confirmation number shortly.")+table(["Option"].concat(HEAD),[[planLabel(p)].concat(offerRow(q))])+nightNote(q)+(p.cancel?para("Cancellation policy: "+p.cancel):"")+para("We look forward to welcoming you.")+para("Warm regards,\nSales Team\n"+Q.hotel)}
 
+/* The OCC grid holds only these ten rows. What it leaves out is shown on screen, not in the email. */
+function occ(){var q=Q.sel&&Q.sel[+$("plan").value];if(!q)return;var c=$("chan").value,avg=q.m.varies?" (average)":"",mail=$("gmail").value.trim();
+$("omail").innerHTML=para("Dear OCC team,")+para("Please process the following FIT reservation. The guest has confirmed.")+
+vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Room category",roomName(q.p)],["Occupancy",Q.pax==1?"Single":Q.pax==2?"Double":Q.pax+" adults"],["Channel",c],["Rate per room per night (excl. tax)",inr(q.m.net)+avg],["Rate per room per night (incl. tax)",inr(q.m.gross)+avg]])+
+para("Kindly share the confirmation number once processed.")+para("Regards,\nSales Management Associate");
+$("occnote").textContent=(mail?"":"The guest email is blank. Add it in step 1. ")+"Not in this email: "+count(Q.rooms,"room")+", "+planLabel(q.p)+(q.m.varies?", and that the rate changes by night ("+q.m.nightly.map(function(v,k){return fd(addDays(Q.cin,k)).slice(0,-5)+": "+inr(v)}).join(", ")+")":"")+". Add these if OCC needs them.";
+$("ok2").checked=false;$("done").textContent="";gates()}
+
 /* ---- wiring ---- */
+$("chan").innerHTML="<option value=''>Choose a channel</option>"+CHANNELS.map(function(c){return "<option value='"+c[0]+"'>"+c[0]+", "+esc(c[1])+"</option>"}).join("");
+$("chan").onchange=function(){$("channote").textContent=this.value?"":"Choose a channel to finish the OCC email.";occ()};
 $("hotel").innerHTML=["O","T"].map(function(b){return "<optgroup label='"+(b=="O"?"Oberoi":"Trident")+"'>"+H.map(function(h,i){return h.b==b?"<option value='"+i+"'>"+esc(h.n)+"</option>":""}).join("")+"</optgroup>"}).join("");
 function brand(){document.body.classList.toggle("trident",cur().b=="T");$("ttl").textContent="FIT Rate Desk · "+cur().n}
 $("hotel").onchange=function(){brand();stale(1);soon()};
