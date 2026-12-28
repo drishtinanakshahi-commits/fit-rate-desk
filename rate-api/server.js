@@ -30,7 +30,7 @@ const hotels = {
   5268: { brand: 'T', theme: 'TridentBhubaneswar' }
 };
 const CACHE_MS = 10 * 60000;
-const READ_MS = 60000;
+const READ_MS = [15000, 45000]; // a stalled page is dropped and opened once more
 const AT_ONCE = 2;
 const TEST = process.env.TEST_BOOKING_URL || '';
 
@@ -64,6 +64,10 @@ function buildUrl(id, hotel, arrive, depart, adults) {
 
 const plain = s => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 const items = html => [...String(html || '').matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map(m => plain(m[1])).filter(Boolean);
+function bedOf(name, room) {
+  const rest = name.toLowerCase().startsWith(room.toLowerCase()) ? name.slice(room.length) : name;
+  return rest.replace(/^[\s\-–,(]+|[\s)]+$/g, '').replace(/\s+beds?$/i, '');
+}
 function kindOf(name, meals) {
   if (/rack/i.test(name)) return 'rack';
   if (/^room only/i.test(name)) return 'ro';
@@ -85,7 +89,7 @@ function readPlans(json, id, dates) {
     if (!room || !rate || daily.some(v => !(v > 0)) || dates.some(d => day.get(d).CurrencyCode !== 'INR')) continue;
     const cat = cats.get(room.CategoryCode), name = plain(rate.Details?.DisplayName || rate.Name), inclusions = items(rate.Details?.Description);
     const meals = /breakfast|meals/i.test(name + ' ' + inclusions.join(' '));
-    plans.push({ room: plain(cat ? cat.Name : room.Name), bed: cat ? plain(room.Name).replace(/\s+beds?$/i, '') : '', plan: name, kind: kindOf(name, meals), meals,
+    plans.push({ room: plain(cat ? cat.Name : room.Name), bed: cat ? bedOf(plain(room.Name), plain(cat.Name)) : '', plan: name, kind: kindOf(name, meals), meals,
       inclusions, daily, taxIncluded: p.Prices?.TaxesFeesIncluded === true, cancel: plain(cancels.get(p.CancelPolicy?.Code)?.Description).slice(0, 400), stock: Number(AvailableInventory) || 0 });
   }
   if (plans.length) return { status: 'rates', plans };
@@ -100,13 +104,15 @@ async function readStay(id, hotel, arrive, depart, adults, dates) {
   for (let attempt = 0; ; attempt++) {
     const page = await context.newPage();
     try {
-      const answer = page.waitForResponse(r => r.url().includes('/getProductAvailability') && r.request().method() === 'POST', { timeout: READ_MS });
+      const answer = page.waitForResponse(r => r.url().includes('/getProductAvailability') && r.request().method() === 'POST', { timeout: READ_MS[attempt] });
       answer.catch(() => {});
-      await page.goto(buildUrl(id, hotel, arrive, depart, adults), { waitUntil: 'commit', timeout: READ_MS });
+      await page.goto(buildUrl(id, hotel, arrive, depart, adults), { waitUntil: 'commit', timeout: READ_MS[attempt] });
       const res = await answer;
       if (res.ok()) return { ...readPlans(await res.json(), id, dates), fetchedAt: new Date().toISOString() };
       if (attempt || res.status() !== 401) throw new Error(`The booking page answered ${res.status()}.`);
       await context.clearCookies(); // the visit had expired: open the page again as a new visitor
+    } catch (e) {
+      if (attempt || e.name !== 'TimeoutError') throw e;
     } finally { await page.close().catch(() => {}); }
   }
 }
