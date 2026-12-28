@@ -176,7 +176,7 @@ function soon(){clearTimeout(timer);if(search&&search.busy){search.stop.abort();
 /* ---- step 2: every room and plan ---- */
 function money(p){var d=num("disc",0,100,0),t=num("tax",0,100,0),rooms=Math.floor(num("nrooms",1,50,1)),n=p.daily.length,nets=p.daily.map(function(v){return Math.round(v*(100-d)/100)}),total=sum(nets)*rooms;
 return {nightly:nets,bar:sum(p.daily)/n,net:sum(nets)/n,gross:sum(nets)/n*(100+t)/100,total:total,grandTotal:Math.round(total*(100+t)/100),varies:nets.some(function(v){return v!=nets[0]})}}
-function warnings(p){var w=[];if(p.kind=="offer")w.push("Offer, not plain BAR. Confirm your discount applies.");if(p.kind=="rack")w.push("Rack rate, not BAR. Confirm your discount applies.");if(p.enough===false)w.push("Fewer than "+Math.floor(num("nrooms",1,50,1))+" rooms left online. Check with the hotel.");if(p.taxIncluded)w.push("The site shows this rate with tax included.");if(p.hand)w.push("Entered by hand, same rate every night.");return w}
+function warnings(p){var w=[];if(p.kind=="offer")w.push("Offer, not plain BAR. Confirm your discount applies.");if(p.kind=="rack")w.push("Rack rate, not BAR. Confirm your discount applies.");var need=Math.floor(num("nrooms",1,50,1));if(p.enough===false&&need>1)w.push("The site may have fewer than "+need+" of these left. Check with the hotel.");if(/early advantage|advance/i.test(p.plan))w.push("Restricted rate. "+(p.cancel?"Cancellation terms: "+p.cancel:"Check its cancellation terms."));if(p.taxIncluded)w.push("The site shows this rate with tax included.");if(p.hand)w.push("Entered by hand, same rate every night.");return w}
 function visible(p){var f=$("show").value;return f=="all"||f=="ro"&&!p.meals||f=="meals"&&p.meals||f=="bar"&&p.kind!="offer"&&p.kind!="rack"}
 function drawList(){var g={},order=[],n=nights();
 plans.forEach(function(p,i){if(!visible(p))return;var k=roomName(p);if(!g[k]){g[k]=[];order.push(k)}g[k].push(i)});
@@ -205,7 +205,7 @@ return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:
 function vgrid(rows){var c="border:1px solid #8a8378;padding:6px 10px;vertical-align:top;text-align:left";
 return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'>"+rows.map(function(x){return "<tr><th style='"+c+";background:#f1e9d7'>"+esc(x[0])+"</th><td style='"+c+"'>"+esc(x[1])+"</td></tr>"}).join("")+"</table>"}
 function para(t){return "<p style='margin:0 0 10px'>"+esc(t).replace(/\n/g,"<br>")+"</p>"}
-function inclusions(p){var a=p.inclusions.length?p.inclusions.slice():["Accommodation","Internet access"].concat(p.meals?["Breakfast"]:[]),x=$("incl").value.trim();if(x)a.push(x);return a.join(", ")}
+function inclusions(p){var a=p.inclusions.length?p.inclusions.filter(function(x){return !/^(preferential rate|minimum stay)/i.test(x)}):["Accommodation","Internet access"].concat(p.meals?["Breakfast"]:[]),x=$("incl").value.trim();if(x)a.push(x);return a.join(", ")}
 var HEAD=["Check-in","Check-out","Hotel","Rooms","Room category","Rate per room per night (excl. tax)","Rate per room per night (incl. tax)","Inclusions","Total (incl. tax)"];
 function offerRow(q){var avg=q.m.varies?" (average)":"";return [fd(Q.cin),fd(Q.cout),Q.hotel,Q.rooms,roomName(q.p),inr(q.m.net)+avg,inr(q.m.gross)+avg+" incl. "+Q.tax+"% tax",inclusions(q.p),inr(q.m.grandTotal)]}
 function nightNote(q){return q.m.varies?para(roomName(q.p)+", "+planLabel(q.p)+", night by night per room (excl. tax): "+q.m.nightly.map(function(v,k){return fd(addDays(Q.cin,k))+": "+inr(v)}).join("; ")):""}
