@@ -6,7 +6,7 @@ const port = Number(process.env.PORT || 8787);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'https://drishtinanakshahi-commits.github.io')
   .split(',').map(x => x.trim()).filter(Boolean);
 const hotels = {
-  5280: { brand: 'O', cfg: 'OberoiBengaluru', theme: 'OberoiNewDelhi' },
+  5280: { brand: 'O', cfg: 'OberoiNewDelhi', theme: 'OberoiNewDelhi' },
   5272: { brand: 'O', cfg: 'OberoiGurgaon', theme: 'OberoiGurgaon' },
   5270: { brand: 'O', cfg: 'OberoiMumbai', theme: 'OberoiMumbai' },
   5269: { brand: 'O', cfg: 'OberoiBengaluru', theme: 'OberoiBengaluru' },
@@ -74,7 +74,8 @@ async function scrape(id, hotel, arrive, depart, adults, rooms) {
         const name = heads.find(h => !/^details for\b/i.test(h)) || '';
         const plans = Array.from(card.querySelectorAll('[id^="auto-child-card-"]')).filter(visible).map(plan => ({
           title: headingText(plan).find(h => /^details for\b/i.test(h)) || '',
-          text: plan.innerText || ''
+          text: plan.innerText || '',
+          includes: Array.from(plan.querySelectorAll('li')).map(item => item.innerText.trim()).filter(Boolean)
         }));
         return { name, plans };
       }).filter(x => x.name);
@@ -87,7 +88,7 @@ async function scrape(id, hotel, arrive, depart, adults, rooms) {
         const type = classifyRate(room.name, plan.title, plan.text);
         const price = parseMoney(plan.text);
         if (price == null) continue;
-        const includes = plan.text.split('\n').map(x => x.trim()).filter(x => x && !/₹|per night|excluding taxes|book now|login for/i.test(x));
+        const includes = plan.includes || [];
         if (type === 'ro') { ro = price; incRo = includes.join(', '); }
         else if (type === 'bb') { bb = price; incBb = includes.join(', '); }
         else if (type === 'suite') suite = price;
