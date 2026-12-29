@@ -1,5 +1,5 @@
-const CACHE_NAME = 'fit-rate-desk-shell-v7';
-const APP_SHELL = ['./', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'fit-rate-desk-shell-v8';
+const APP_SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
