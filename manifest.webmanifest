@@ -1,14 +1,14 @@
 {
-  "name": "FIT Rate Desk",
-  "short_name": "Rate Desk",
+  "name": "Foliq",
+  "short_name": "Foliq",
   "description": "Live hotel rate checks and FIT quote preparation",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f2ed",
-  "theme_color": "#86672c",
+  "background_color": "#241f54",
+  "theme_color": "#241f54",
   "icons": [
     {
       "src": "./icon-192.png",

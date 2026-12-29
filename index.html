@@ -3,29 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#86672c">
+<meta name="theme-color" content="#241f54">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Rate Desk">
-<title>FIT Rate Desk · FIT quoting workspace</title>
+<meta name="apple-mobile-web-app-title" content="Foliq">
+<title>Foliq</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f4f2ed;--panel:#fff;--ink:#211d17;--mute:#71695e;--line:#e4dfd5;--acc:#86672c;--accsoft:#f3eddf;--ok:#2f6b3f;--warn:#8a5a00;--warnbg:#fbf0d9;--shadow:0 12px 30px rgba(49,38,18,.06);
+:root{--bg:#f6f6f9;--panel:#fff;--ink:#1e1b3a;--mute:#625f78;--line:#dfdee8;--acc:#241f54;--onacc:#fff;--accsoft:#eeedf5;--sun:#d4711c;--ok:#2f6b3f;--warn:#8a5a00;--warnbg:#fbf0d9;--shadow:0 12px 30px rgba(49,38,18,.06);
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1e1b16;--ink:#efebe3;--mute:#a39b8d;--line:#38332a;--acc:#c9a55c;--accsoft:#2b2417;--ok:#7cc08d;--warn:#e6b85c;--warnbg:#2f2612}}
-body.trident{--acc:#a4262c;--accsoft:#f6e4e4}
-@media (prefers-color-scheme:dark){body.trident{--acc:#e0646a;--accsoft:#321a1b}}
+@media (prefers-color-scheme:dark){:root{--bg:#121027;--panel:#1b1836;--ink:#efedf8;--mute:#aaa6c4;--line:#353158;--acc:#eda45f;--onacc:#1b1836;--accsoft:#28244a;--sun:#eda45f;--ok:#7cc08d;--warn:#e6b85c;--warnbg:#2f2612}}
+body.trident{--acc:#ab1f32;--accsoft:#f8e9eb}
+@media (prefers-color-scheme:dark){body.trident{--acc:#f08a92;--accsoft:#3a1f33}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Hanken Grotesk",system-ui,sans-serif}
-header{padding:25px max(20px,calc((100vw - 1120px)/2)) 22px;border-bottom:1px solid var(--line);background:var(--panel)}
-h1{font:600 38px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:-.02em}
-header p{margin:6px 0 0;color:var(--mute);max-width:72ch}
+header{padding:20px max(20px,calc((100vw - 1120px)/2)) 22px;background:#241f54;color:#fff}
+h1{margin:0;line-height:0}h1 svg{width:148px;height:auto;fill:#fff;overflow:visible}h1 circle,#hello circle.dot{fill:#e07c22}
+header p{margin:0;color:#c9c5e2;font-size:14px;max-width:60ch}#ttl{font:600 26px/1.2 "Cormorant Garamond",Georgia,serif;color:#fff;margin:12px 0 2px}
+header .btn.alt{color:#fff;border-color:#6f69a3;margin:0}header .tag{background:#3a3473;color:#fff}.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
+body.shut{background:#241f54}body.shut header{text-align:center;padding-top:5vh;padding-bottom:0}body.shut .hero{display:block}body.shut .hero-copy{max-width:none}body.shut h1 svg{width:min(250px,60vw)}body.shut #ttl,body.shut header p,body.shut header .tag{display:none}body.shut .acts{justify-content:center;margin-top:14px}body.shut footer{color:#c9c5e2}
 main{max-width:1120px;margin:0 auto;padding:22px 20px 64px}
 .step{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:12px;padding:22px;margin:18px 0;box-shadow:var(--shadow)}
-.step.active{border-left-color:var(--acc)}.step.locked{opacity:.5;pointer-events:none}.step.done{border-left-color:var(--ok)}
+.step.active{border-left-color:var(--sun)}.step.locked{opacity:.5;pointer-events:none}.step.done{border-left-color:var(--ok)}
 h2{font:600 24px/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 4px}
 .sub{color:var(--mute);margin:0 0 14px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
@@ -38,7 +40,7 @@ table{border-collapse:collapse;width:100%;min-width:640px;font-size:14px}
 th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{background:var(--accsoft);font-weight:600}td.n,th.n{text-align:right}
 td input{margin:0;padding:6px 8px}
-.btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:7px;padding:10px 16px;font:600 14px "Hanken Grotesk",sans-serif;cursor:pointer;margin:12px 8px 0 0;text-decoration:none;transition:transform .15s,filter .15s}
+.btn{display:inline-block;background:var(--acc);color:var(--onacc);border:0;border-radius:7px;padding:10px 16px;font:600 14px "Hanken Grotesk",sans-serif;cursor:pointer;margin:12px 8px 0 0;text-decoration:none;transition:transform .15s,filter .15s}
 .btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -52,9 +54,9 @@ td input{margin:0;padding:6px 8px}
 .sel td{font-weight:600}
 .mail{margin-top:4px;padding:14px;background:#fff;color:#1d1a16;border:1px solid var(--line);border-radius:4px;overflow-x:auto;font:14px/1.5 Arial,sans-serif}
 .mail:focus{outline:2px solid var(--acc)}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.hero-copy{max-width:790px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:600;color:var(--acc)}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:24px}.hero-copy{max-width:790px}
 
-@media(max-width:650px){header{padding:22px 18px}.hero{display:block}h1{font-size:33px}main{padding:14px 12px 44px}.step{padding:16px}}
+@media(max-width:650px){header{padding:22px 18px}.hero{display:block}.acts{justify-content:flex-start;margin-top:14px}h1 svg{width:128px}main{padding:14px 12px 44px}.step{padding:16px}}
 .step.locked>*:not(h2){display:none}
 .tools,.pickbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:0 0 14px}.tools .btn{margin:0}.tools label{flex:1 1 200px}
 .rm{border-top:1px solid var(--line);padding:16px 0 6px}.rm h3{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 8px}
@@ -68,32 +70,33 @@ footer{padding:0 20px 28px;text-align:center;font-size:12px;color:var(--mute)}
 [hidden]{display:none!important}
 body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 #gate{max-width:420px;margin:24px auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px;box-shadow:var(--shadow)}#gate label{margin:0 0 14px}#gate .btn{width:100%;margin:4px 0 0}#gate .note{min-height:1.4em}
-/* welcome: a fine line draws an archway, the greeting sits inside it, then the arch opens onto the app */
-#hello{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;color:#efe6d2}
-#hello .wall,#hello .pane{position:absolute;inset:0;background:#16130f}
-#hello .pane{transition:opacity .45s ease}
-#hello svg{position:absolute;inset:0;width:100%;height:100%}
-#hello path{fill:none;stroke:#d9c7a0;stroke-width:1.25;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.25s cubic-bezier(.6,0,.15,1) .1s forwards}
-#hello .hi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;transition:opacity .35s ease}
-#hello .hi span,#hello .hi strong{display:block;max-width:min(236px,50vw);opacity:0;animation:appear .9s ease .65s forwards}
-#hello .hi span{font-size:15px;color:#b9ab8e}
-#hello .hi strong{font:500 46px/1.05 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere;animation-delay:.85s}
-#hello .hi strong.long{font-size:30px}
-#hello.open .hi,#hello.open .pane{opacity:0}
+/* welcome: the name appears, a saffron dot rises onto the i, then the dot opens onto the app */
+#hello{position:fixed;inset:0;z-index:50;overflow:hidden;cursor:pointer;color:#fff}
+#hello .wall{position:absolute;inset:0;background:#241f54}
+#hello .ring{position:absolute;inset:0;width:100%;height:100%;visibility:hidden}#hello .ring circle{fill:none;stroke:#e07c22}
+#hello .hi{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center}
+#hello .hi svg{width:min(380px,68vw);height:auto;fill:#fff;overflow:visible}
+#hello .hi path{animation:write 1.1s cubic-bezier(.6,0,.2,1) .15s both}
+#hello .dot{animation:rise 1.15s cubic-bezier(.2,.8,.25,1) .75s both}
+#hello .hi p{margin:0;font-size:19px;color:#d9d6ec;animation:appear .7s ease 1.35s both}
+#hello .hi path,#hello .hi p{transition:opacity .3s ease}
+#hello.open .hi path,#hello.open .hi p{animation:none;opacity:0}#hello.open .dot{visibility:hidden}#hello.open .ring{visibility:visible}
 #hello.quick{opacity:0;transition:opacity .25s ease;pointer-events:none}
-@keyframes draw{to{stroke-dashoffset:0}}@keyframes appear{to{opacity:1}}
+@keyframes write{from{clip-path:inset(-20% 100% -20% 0)}to{clip-path:inset(-20% -5% -20% 0)}}
+@keyframes rise{from{transform:translateY(900px);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+@keyframes appear{from{opacity:0}}
 /* while the person waits for rates */
 #wait{display:none;align-items:center;gap:18px;margin-top:18px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .reading #wait{display:flex}
-#wait svg{width:34px;height:48px;flex:none;fill:none;stroke-width:1.5}
-#wait .base{stroke:var(--line)}#wait .run{stroke:var(--acc);stroke-dasharray:.28 .72;animation:run 1.9s linear infinite}
-@keyframes run{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#wait svg{width:44px;height:52px;flex:none;fill:var(--ink);overflow:visible}
+#wait circle{fill:var(--sun);animation:hop 1.1s cubic-bezier(.3,0,.3,1) infinite alternate}
+@keyframes hop{from{transform:none}to{transform:translateY(-430px)}}
 #wait b{display:block;font:600 22px/1.2 "Cormorant Garamond",Georgia,serif}#wait span{font-size:14px;color:var(--mute)}
-@media(prefers-reduced-motion:reduce){#hello path,#hello .hi *,#wait .run{animation:none;opacity:1;stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#hello .hi *,#wait circle{animation:none}}
 </style>
 </head>
 <body class="shut">
-<header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><div><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button><button class="btn alt" id="leave" type="button" hidden>Sign out</button></div></div></header>
+<header><div class="hero"><div class="hero-copy"><h1><svg viewBox="0 -740 1790 1030" role="img" aria-label="Foliq"><circle class="dot" cx="1278" cy="-511" r="61"/><path d="M14 0Q11 0 11 -6Q11 -12 14 -12Q44 -12 60 -17Q75 -22 83 -37Q91 -52 96 -81L177 -544Q185 -586 175 -600Q165 -613 121 -613Q118 -613 118 -619Q118 -625 121 -625H508Q516 -625 513 -616Q511 -598 507 -574Q503 -549 500 -526Q496 -503 494 -489Q493 -485 487 -486Q481 -487 482 -490Q485 -543 460 -576Q435 -608 389 -608H327Q297 -608 282 -603Q266 -598 260 -584Q253 -571 247 -543L167 -85Q162 -55 166 -40Q170 -24 192 -18Q213 -12 259 -12Q261 -12 261 -6Q261 0 259 0Q235 0 200 -1Q165 -2 116 -2Q88 -2 62 -1Q35 0 14 0ZM398 -217Q397 -213 391 -214Q385 -214 386 -218Q394 -262 378 -282Q362 -302 320 -302H169L172 -325H327Q368 -325 388 -342Q409 -359 416 -397Q417 -402 423 -401Q429 -400 428 -396Q424 -366 420 -349Q417 -332 413 -313Q409 -290 406 -267Q403 -244 398 -217ZM639 14Q589 14 558 -14Q526 -42 516 -89Q505 -136 515 -193Q527 -252 558 -298Q589 -345 634 -372Q678 -399 729 -399Q782 -399 814 -371Q846 -343 856 -296Q867 -249 856 -193Q843 -128 809 -82Q775 -35 730 -10Q685 14 639 14ZM674 -11Q712 -11 743 -48Q774 -84 786 -149Q793 -189 792 -228Q790 -268 779 -302Q768 -335 748 -355Q728 -375 698 -375Q661 -375 630 -339Q598 -303 585 -236Q577 -195 579 -156Q581 -116 592 -83Q604 -50 624 -30Q645 -11 674 -11ZM977 9Q948 9 941 -14Q934 -37 943 -89L1040 -610Q1047 -649 1034 -658Q1020 -668 976 -646Q972 -645 970 -651Q967 -657 971 -658L1108 -725Q1113 -727 1117 -723Q1121 -719 1120 -717L1005 -89Q999 -59 1004 -46Q1009 -34 1020 -34Q1031 -34 1046 -46Q1062 -58 1082 -77Q1086 -81 1090 -77Q1094 -73 1090 -69Q1058 -32 1031 -12Q1004 9 977 9ZM1233 9Q1206 9 1198 -14Q1189 -36 1200 -89L1241 -297Q1252 -353 1224 -353Q1213 -353 1196 -342Q1179 -330 1159 -309Q1156 -305 1152 -310Q1147 -314 1151 -317Q1186 -357 1214 -376Q1242 -395 1268 -395Q1296 -395 1304 -373Q1312 -351 1302 -302L1261 -89Q1255 -59 1260 -46Q1265 -34 1276 -34Q1287 -34 1304 -46Q1320 -57 1339 -76Q1343 -80 1347 -76Q1351 -71 1347 -68Q1315 -30 1288 -10Q1260 9 1233 9ZM1537 275Q1533 276 1532 270Q1531 264 1535 263Q1558 259 1569 253Q1580 247 1586 232Q1592 216 1598 185L1664 -191L1678 -197Q1655 -130 1620 -83Q1585 -36 1546 -12Q1507 13 1470 13Q1431 13 1410 -18Q1388 -49 1395 -103Q1402 -162 1426 -215Q1451 -268 1488 -310Q1525 -351 1570 -375Q1614 -399 1661 -399Q1680 -399 1699 -392Q1718 -385 1732 -370Q1745 -354 1747 -328L1699 -357Q1712 -359 1730 -374Q1747 -388 1755 -407Q1757 -410 1762 -408Q1768 -407 1767 -405L1661 178Q1654 215 1666 230Q1678 245 1721 239Q1724 237 1726 243Q1728 249 1723 250ZM1511 -44Q1550 -44 1583 -72Q1616 -100 1640 -146Q1665 -193 1674 -246Q1684 -305 1669 -333Q1654 -361 1614 -359Q1561 -359 1518 -310Q1475 -260 1461 -156Q1460 -135 1460 -115Q1461 -95 1466 -79Q1472 -63 1482 -54Q1493 -44 1511 -44Z"/></svg></h1><div id="ttl"></div><p>Live rates, guest quotes and booking handover.</p></div><div class="acts"><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button><button class="btn alt" id="leave" type="button" hidden>Sign out</button></div></div></header>
 <main>
 <form id="gate"><h2>Sign in</h2><p class="sub">Use the sign-in name and passcode you were given.</p>
 <label>What should we call you?<input id="call" autocomplete="given-name" autocapitalize="words" maxlength="30" placeholder="Your first name" required></label>
@@ -114,7 +117,7 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <label>Taxes on room rate (%)<input type="number" id="tax" value="18" min="0" max="100"></label>
 <label style="grid-column:1/-1">Other inclusions (added to the ones the rate already has)<input id="incl" placeholder="Only what this rate really includes, e.g. airport transfer"></label>
 </div>
-<div id="wait" aria-hidden="true"><svg viewBox="0 0 34 48"><path class="base" pathLength="1" d="M2 46V17a15 15 0 0 1 30 0V46Z"/><path class="run" pathLength="1" d="M2 46V17a15 15 0 0 1 30 0V46Z"/></svg><div><b id="waithotel"></b><span id="waitstay"></span></div></div>
+<div id="wait" aria-hidden="true"><svg viewBox="0 -640 660 660"><path d="M14 0Q11 0 11 -6Q11 -12 14 -12Q44 -12 60 -17Q75 -22 83 -37Q91 -52 96 -81L177 -544Q185 -586 175 -600Q165 -613 121 -613Q118 -613 118 -619Q118 -625 121 -625H508Q516 -625 513 -616Q511 -598 507 -574Q503 -549 500 -526Q496 -503 494 -489Q493 -485 487 -486Q481 -487 482 -490Q485 -543 460 -576Q435 -608 389 -608H327Q297 -608 282 -603Q266 -598 260 -584Q253 -571 247 -543L167 -85Q162 -55 166 -40Q170 -24 192 -18Q213 -12 259 -12Q261 -12 261 -6Q261 0 259 0Q235 0 200 -1Q165 -2 116 -2Q88 -2 62 -1Q35 0 14 0ZM398 -217Q397 -213 391 -214Q385 -214 386 -218Q394 -262 378 -282Q362 -302 320 -302H169L172 -325H327Q368 -325 388 -342Q409 -359 416 -397Q417 -402 423 -401Q429 -400 428 -396Q424 -366 420 -349Q417 -332 413 -313Q409 -290 406 -267Q403 -244 398 -217Z"/><circle cx="571" cy="-61" r="70"/></svg><div><b id="waithotel"></b><span id="waitstay"></span></div></div>
 <p class="note" id="status" role="status"></p>
 <button class="btn" id="go1">Show rooms and plans</button>
 </section>
@@ -190,22 +193,23 @@ var KEY="fit-rate-desk.session",session=null;
 try{session=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function keep(v){session=v;try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}
 /* Rates start loading behind the welcome, so it adds no waiting time. It plays after signing in, and on the first visit of each day. */
-function arch(w,h,s){var x=innerWidth/2,y=innerHeight/2,r=w*s/2,top=y-h*s/2,bot=y+h*s/2;return "M"+(x-r)+" "+bot+"V"+(top+r)+"A"+r+" "+r+" 0 0 1 "+(x+r)+" "+(top+r)+"V"+bot+"Z"}
 function hello(fresh){var day=today(),seen="";try{seen=localStorage.getItem("fit-rate-desk.hello");localStorage.setItem("fit-rate-desk.hello",day)}catch(e){}
 if(!fresh&&seen==day||$("hello"))return;
 var hr=new Date().getHours(),who=session?String(session.call||session.name||""):"",greet="Good "+(hr<12?"morning":hr<17?"afternoon":"evening"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-var d=document.createElement("div"),gone=false,w=Math.min(300,innerWidth*.66),h=Math.min(w*1.42,innerHeight*.78);
-d.id="hello";d.innerHTML='<div class="wall"></div><div class="pane"></div><svg aria-hidden="true"><path pathLength="1"/></svg><div class="hi" role="status"><span></span><strong></strong></div>';
-var wall=d.children[0],pane=d.children[1],line=d.querySelector("path"),name=d.querySelector("strong");
-d.querySelector("span").textContent=who?greet:"";name.textContent=who?who.charAt(0).toUpperCase()+who.slice(1):greet;name.className=name.textContent.length>10?"long":"";
-/* the wall always has the arch cut out of it; the pane fills that opening until it is time to look through */
-var draw=function(s){var p=arch(w,h,s);line.setAttribute("d",p);wall.style.clipPath='path(evenodd,"M0 0H'+innerWidth+"V"+innerHeight+"H0Z"+p+'")'};
+var d=document.createElement("div"),gone=false,logo=document.querySelector("h1 svg").innerHTML;
+d.id="hello";d.innerHTML='<div class="wall"></div><svg class="ring" aria-hidden="true"><circle/></svg><div class="hi"><svg viewBox="0 -740 1790 1030" aria-hidden="true">'+logo+'</svg><p role="status"></p></div>';
+var wall=d.children[0],ring=d.querySelector(".ring circle");d.querySelector("p").textContent=greet+(who?", "+who.charAt(0).toUpperCase()+who.slice(1):"");
 var end=function(){if(gone)return;gone=true;removeEventListener("keydown",skip);d.remove()},skip=function(){d.className="quick";setTimeout(end,250)};
-draw(1);d.onclick=skip;addEventListener("keydown",skip);document.body.appendChild(d);if(document.activeElement)document.activeElement.blur();scrollTo(0,0);
+d.onclick=skip;addEventListener("keydown",skip);document.body.appendChild(d);if(document.activeElement)document.activeElement.blur();scrollTo(0,0);
 if(calm){setTimeout(skip,1300);return}
-setTimeout(function(){if(d.className)return;d.className="open";var max=3*Math.max(innerWidth/w,innerHeight/h),t0=performance.now()+260;
-(function step(now){if(gone)return;var k=Math.min(1,Math.max(0,(now-t0)/1050)),e=k<.5?8*k*k*k*k:1-Math.pow(-2*k+2,4)/2;draw(Math.pow(max,e));if(k<1)requestAnimationFrame(step);else end()})(performance.now())},2250);
-setTimeout(end,4500)}
+/* the dot becomes a ring whose centre is a hole in the wall, and it widens until the app fills the screen */
+setTimeout(function(){if(d.className)return;var b=d.querySelector(".dot").getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,r0=b.width/2,far=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))*1.08,t0=performance.now()+180;
+ring.setAttribute("cx",x);ring.setAttribute("cy",y);
+var draw=function(k){var e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,out=r0+(far-r0)*e,hole=Math.max(.01,out-r0-22*e);ring.setAttribute("r",(out+hole)/2);ring.setAttribute("stroke-width",out-hole);
+wall.style.clipPath='path(evenodd,"M0 0H'+innerWidth+"V"+innerHeight+"H0ZM"+(x-hole)+" "+y+"a"+hole+" "+hole+" 0 1 0 "+2*hole+" 0a"+hole+" "+hole+" 0 1 0 "+-2*hole+' 0Z")'};
+draw(0);d.className="open";
+(function step(now){if(gone)return;var k=Math.min(1,Math.max(0,(now-t0)/1150));draw(k);if(k<1)requestAnimationFrame(step);else end()})(performance.now())},2500);
+setTimeout(end,4900)}
 function waiting(on){if(on){$("waithotel").textContent=cur().n;$("waitstay").textContent=fd($("cin").value)+" to "+fd($("cout").value)+", "+count(nights(),"night")}document.body.classList.toggle("reading",on)}
 function enter(fresh){hello(fresh);document.body.classList.remove("shut");$("leave").hidden=!session;if(session)$("leave").textContent="Sign out "+(session.call||session.name);find()}
 function shut(msg){keep(null);if(search){search.stop.abort();search=null}clearTimeout(timer);clearInterval(ticker);document.body.classList.add("shut");$("leave").hidden=true;$("gatemsg").textContent=msg||"";scrollTo(0,0)}
@@ -313,7 +317,7 @@ $("ok2").checked=false;$("done").textContent="";gates()}
 $("chan").innerHTML="<option value=''>Choose a channel</option>"+CHANNELS.map(function(c){return "<option value='"+c[0]+"'>"+c[0]+", "+esc(c[1])+"</option>"}).join("");
 $("chan").onchange=function(){$("channote").textContent=this.value?"":"Choose a channel to finish the OCC email.";occ()};
 $("hotel").innerHTML=["O","T"].map(function(b){return "<optgroup label='"+(b=="O"?"Oberoi":"Trident")+"'>"+H.map(function(h,i){return h.b==b?"<option value='"+i+"'>"+esc(h.n)+"</option>":""}).join("")+"</optgroup>"}).join("");
-function brand(){document.body.classList.toggle("trident",cur().b=="T");$("ttl").textContent="FIT Rate Desk · "+cur().n}
+function brand(){document.body.classList.toggle("trident",cur().b=="T");$("ttl").textContent=cur().n}
 $("hotel").onchange=function(){brand();stale(1);soon()};
 $("cin").onchange=function(){if($("cin").value){$("cout").min=addDays($("cin").value,1);if(!($("cout").value>$("cin").value))$("cout").value=addDays($("cin").value,1)}stale(1);soon()};
 $("cout").onchange=$("pax").onchange=$("nrooms").onchange=function(){stale(1);soon()};
