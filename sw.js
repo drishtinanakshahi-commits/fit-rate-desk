@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fit-rate-desk-shell-v10';
+const CACHE_NAME = 'fit-rate-desk-shell-v11';
 const APP_SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', event => {
