@@ -98,8 +98,9 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <body class="shut">
 <header><div class="hero"><div class="hero-copy"><div class="eyebrow">FIT sales workspace · India</div><h1 id="ttl">FIT Rate Desk</h1><p>Build a guest quote from date-specific hotel rates, review inclusions, and prepare a booking handover.</p></div><div><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button><button class="btn alt" id="leave" type="button" hidden>Sign out</button></div></div></header>
 <main>
-<form id="gate"><h2>Sign in</h2><p class="sub">Use the name and passcode you were given.</p>
-<label>Name<input id="who" autocomplete="username" autocapitalize="none" required></label>
+<form id="gate"><h2>Sign in</h2><p class="sub">Use the sign-in name and passcode you were given.</p>
+<label>What should we call you?<input id="call" autocomplete="given-name" autocapitalize="words" maxlength="30" placeholder="Your first name" required></label>
+<label>Sign-in name<input id="who" autocomplete="username" autocapitalize="none" required></label>
 <label>Passcode<input id="code" type="password" autocomplete="current-password" required></label>
 <button class="btn" id="enter">Sign in</button><p class="note" id="gatemsg" role="status"></p></form>
 <section class="step active" id="s1">
@@ -194,18 +195,18 @@ function keep(v){session=v;try{v?localStorage.setItem(KEY,JSON.stringify(v)):loc
 function tagSvg(id){return '<svg viewBox="0 0 200 330" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6dfa6"/><stop offset=".5" stop-color="#d4ab5a"/><stop offset="1" stop-color="#a87b30"/></linearGradient></defs><g class="swing"><circle cx="100" cy="44" r="36" fill="none" stroke="#d4ab5a" stroke-width="13"/><path fill-rule="evenodd" d="M100 62c22 0 34 14 48 34l44 62c10 14 14 26 14 42v88c0 26-16 42-42 42H36c-26 0-42-16-42-42v-88c0-16 4-28 14-42l44-62c14-20 26-34 48-34zm0 26a17 17 0 1 0 .1 0z" fill="url(#'+id+')"/><path transform="translate(100 226) scale(1.45)" fill="none" stroke="#211a0f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" d="M-32-46H32M-32-20H32M-32-46H-10C26-46 26 6-10 6H-32L18 52"/></g></svg>'}
 function hello(fresh){var day=today(),seen="";try{seen=localStorage.getItem("fit-rate-desk.hello");localStorage.setItem("fit-rate-desk.hello",day)}catch(e){}
 if(!fresh&&seen==day||$("hello"))return;
-var h=new Date().getHours(),who=session&&session.name?String(session.name):"",d=document.createElement("div"),gone=false;
+var h=new Date().getHours(),who=session?String(session.call||session.name||""):"",d=document.createElement("div"),gone=false;
 d.id="hello";d.innerHTML='<div class="leaf l"></div><div class="leaf r"></div><div class="seam"></div><div class="hi">'+tagSvg("tagbig")+'<p role="status"></p></div>';
 d.querySelector("p").textContent="Good "+(h<12?"morning":h<17?"afternoon":"evening")+(who?", "+who.charAt(0).toUpperCase()+who.slice(1):"");
 var end=function(){if(gone)return;gone=true;removeEventListener("keydown",skip);d.remove()},skip=function(){d.className="quick";setTimeout(end,250)};
 d.onclick=skip;addEventListener("keydown",skip);document.body.appendChild(d);if(document.activeElement)document.activeElement.blur();scrollTo(0,0);
 setTimeout(end,matchMedia("(prefers-reduced-motion:reduce)").matches?1500:3500)}
 function waiting(on){if(on){$("waittag").innerHTML=tagSvg("tagsmall");$("waithotel").textContent=cur().n;$("waitstay").textContent=fd($("cin").value)+" to "+fd($("cout").value)+", "+count(nights(),"night")}document.body.classList.toggle("reading",on)}
-function enter(fresh){hello(fresh);document.body.classList.remove("shut");$("leave").hidden=!session;if(session)$("leave").textContent="Sign out "+session.name;find()}
+function enter(fresh){hello(fresh);document.body.classList.remove("shut");$("leave").hidden=!session;if(session)$("leave").textContent="Sign out "+(session.call||session.name);find()}
 function shut(msg){keep(null);if(search){search.stop.abort();search=null}clearTimeout(timer);clearInterval(ticker);document.body.classList.add("shut");$("leave").hidden=true;$("gatemsg").textContent=msg||"";scrollTo(0,0)}
 $("gate").onsubmit=async function(e){e.preventDefault();var b=$("enter"),t=Date.now(),tick=setInterval(function(){if(Date.now()-t>5000)$("gatemsg").textContent="Waking the rate service. This can take about a minute."},1000);b.disabled=true;$("gatemsg").textContent="Signing in…";
 try{var r=await fetch(RATE_API_BASE+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("who").value,code:$("code").value})}),j=await r.json().catch(function(){return {}});
-if(r.ok&&j.token){keep({name:j.name,token:j.token});$("code").value="";$("gatemsg").textContent="";enter(true)}else{$("gatemsg").textContent=j.error||"The rate service did not answer. Try again.";$("code").value="";$("code").focus()}}
+if(r.ok&&j.token){keep({name:j.name,token:j.token,call:$("call").value.trim()});$("code").value="";$("gatemsg").textContent="";enter(true)}else{$("gatemsg").textContent=j.error||"The rate service did not answer. Try again.";$("code").value="";$("code").focus()}}
 catch(x){$("gatemsg").textContent="Could not reach the rate service. Check your connection and try again."}finally{clearInterval(tick);b.disabled=false}};
 /* Signing out reloads, which also clears the guest details on screen. */
 $("leave").onclick=function(){keep(null);location.reload()};
