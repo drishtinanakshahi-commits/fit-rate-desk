@@ -273,8 +273,9 @@ var x=alt[[cur().id,$("cin").value,$("cout").value,n].join("|")];if(!x||!x.ok)re
 return x.plans.filter(function(q){return q.room==p.room&&q.bed==p.bed&&q.plan==p.plan&&q.meals==p.meals})[0]||null}
 
 /* ---- step 2: every room and plan ---- */
-function money(p){var d=num("disc",0,100,0),t=num("tax",0,100,0),rooms=Math.floor(num("nrooms",1,3,1)),n=p.daily.length,nets=p.daily.map(function(v){return Math.round(v*(100-d)/100)}),total=sum(nets)*rooms;
-return {nightly:nets,bar:sum(p.daily)/n,net:sum(nets)/n,gross:sum(nets)/n*(100+t)/100,total:total,grandTotal:Math.round(total*(100+t)/100),varies:nets.some(function(v){return v!=nets[0]})}}
+/* One rate per room per night for the whole stay, worked out as the booking page does: the average night, rounded up to a rupee. */
+function money(p){var d=num("disc",0,100,0),t=num("tax",0,100,0),rooms=Math.floor(num("nrooms",1,3,1)),n=p.daily.length,bar=Math.ceil(sum(p.daily)/n-1e-6),net=Math.round(bar*(100-d)/100),total=net*n*rooms;
+return {bar:bar,net:net,gross:net*(100+t)/100,total:total,grandTotal:Math.round(total*(100+t)/100)}}
 function warnings(p){var w=[];if(p.kind=="offer")w.push("Offer, not plain BAR. Confirm your discount applies.");if(p.kind=="rack")w.push("Rack rate, not BAR. Confirm your discount applies.");var need=Math.floor(num("nrooms",1,3,1));if(p.enough===false&&need>1)w.push("The site may have fewer than "+need+" of these left. Check with the hotel.");if(/early advantage|advance/i.test(p.plan))w.push("Restricted rate. "+(p.cancel?"Cancellation terms: "+p.cancel:"Check its cancellation terms."));if(p.taxIncluded)w.push("The site shows this rate with tax included.");if(p.hand)w.push("Entered by hand, same rate every night.");return w}
 function visible(p){var f=$("show").value;return f=="all"||f=="ro"&&!p.meals||f=="meals"&&p.meals||f=="bar"&&p.kind!="offer"&&p.kind!="rack"}
 function drawList(){var g={},order=[],n=nights();
@@ -283,9 +284,8 @@ order.sort(function(a,b){var low=function(k){return Math.min.apply(null,g[k].map
 $("rsub").textContent=cur().n+" · "+fd($("cin").value)+" to "+fd($("cout").value)+" · "+count(n,"night")+" · "+count(Math.floor(num("nrooms",1,3,1)),"room")+" · "+num("disc",0,100,0)+"% off"+(stay&&stay.fetchedAt?" · read at "+new Date(stay.fetchedAt).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"}):"");
 $("list").innerHTML=order.map(function(k){return "<section class='rm'><h3>"+esc(k)+"</h3>"+g[k].sort(function(a,b){return sum(plans[a].daily)-sum(plans[b].daily)}).map(function(i){var p=plans[i],m=money(p);
 return "<label class='pl'><input type='checkbox' data-i='"+i+"'"+(picks.indexOf(i)>=0?" checked":"")+"><span><b>"+esc(planLabel(p))+"</b> <span class='tag"+(p.kind=="offer"||p.kind=="rack"?" w":"")+"'>"+KIND[p.kind]+"</span></span>"+
-"<span class='amt'><strong>"+inr(m.net)+"</strong><small>"+(n>1?"average a night":"a night")+", before tax<br>"+KIND[p.kind]+" <s>"+inr(m.bar)+"</s><br>Total with tax "+inr(m.grandTotal)+"</small></span>"+
+"<span class='amt'><strong>"+inr(m.net)+"</strong><small>"+"a night"+", before tax<br>"+KIND[p.kind]+" <s>"+inr(m.bar)+"</s><br>Total with tax "+inr(m.grandTotal)+"</small></span>"+
 (p.inclusions.length?"<small class='full'>"+esc(p.inclusions.join(", "))+"</small>":"")+
-(m.varies?"<small class='full'>"+m.nightly.map(function(v,j){return esc(fd(addDays($("cin").value,j)).slice(0,-5))+": "+inr(v)}).join(" · ")+"</small>":"")+
 warnings(p).map(function(w){return "<small class='full w'>"+esc(w)+"</small>"}).join("")+"</label>"}).join("")+"</section>"}).join("")||"<p class='note'>"+(plans.length?"No plans of this kind for these dates. Change the Show filter.":"No rates yet.")+"</p>";
 $("live").href=officialUrl();pickText()}
 function pickText(){$("picked").textContent=picks.length?count(picks.length,"option")+" chosen":"Tick the options to quote";$("go2").disabled=!picks.length}
@@ -308,10 +308,7 @@ function guestGap(){var g=[["gsal","Choose a salutation."],["gfirst","Enter the 
 function para(t){return "<p style='margin:0 0 10px'>"+esc(t).replace(/\n/g,"<br>")+"</p>"}
 function inclusions(p){var a=p.inclusions.length?p.inclusions.filter(function(x){return !/^(preferential rate|minimum stay)/i.test(x)}):["Accommodation","Internet access"].concat(p.meals?["Breakfast"]:[]),x=$("incl").value.trim();if(x)a.push(x);return a.join(", ")}
 function signOff(){return "Warm regards,\nSales Team\n"+siteName()}
-/* Nights at the same price are grouped, so a changing rate still fits in its cell. */
-function rateCell(o){if(o===undefined)return "On request";if(!o)return "Not offered for these dates";var a=[],line=function(v){return inr(v)+" excl. tax\n"+inr(v*(100+Q.tax)/100)+" incl. "+Q.tax+"% tax"};if(!o.m.varies)return line(o.m.net);
-o.m.nightly.forEach(function(v,k){var g=a[a.length-1];if(g&&g.v==v)g.to=k;else a.push({v:v,from:k,to:k})});
-return a.map(function(g){var d=function(k){return fd(addDays(Q.cin,k)).slice(0,-5)};return d(g.from)+(g.to>g.from?" to "+d(g.to):"")+":\n"+line(g.v)}).join("\n")}
+function rateCell(o){return o===undefined?"On request":!o?"Not offered for these dates":inr(o.m.net)+" excl. tax\n"+inr(o.m.gross)+" incl. "+Q.tax+"% tax"}
 /* Plan and inclusions appear only when something other than a regular room and breakfast plan is being offered. */
 function regular(p){return p.kind=="bb"&&!$("incl").value.trim()}
 function offerTable(list,ns){var more=list.some(function(q){return !regular(q.p)});
@@ -323,7 +320,7 @@ Q.sel=picks.map(function(i){var p=plans[i],at={};Q.occs.forEach(function(n){var 
 $("qsub").textContent=Q.hotel+" · "+fd(Q.cin)+" to "+fd(Q.cout)+" · "+count(Q.n,"night")+" · "+Q.d+"% off · "+count(Q.rooms,"room")+" · "+Q.tax+"% tax";
 var warn=[];Q.sel.forEach(function(q){warnings(q.p).forEach(function(w){var t=roomName(q.p)+", "+planLabel(q.p)+": "+w;if(warn.indexOf(t)<0)warn.push(t)})});
 Q.sel.forEach(function(q){Q.occs.forEach(function(n){if(q.at[n]===undefined)warn.push(roomName(q.p)+", "+planLabel(q.p)+": the "+occName(n).toLowerCase()+" rate could not be read. The email says “On request”. Press Read rates again in step 2, or type the rate into the email.")})});
-if(Q.tax==18&&Q.sel.some(function(q){return Q.occs.some(function(n){return q.at[n]&&q.at[n].m.nightly.some(function(v){return v<=7500})})}))warn.push("A nightly rate is ₹7,500 or less, where GST is 5%, not 18%. Change the tax figure before sending.");
+if(Q.tax==18&&Q.sel.some(function(q){return Q.occs.some(function(n){return q.at[n]&&q.at[n].m.net<=7500})}))warn.push("A nightly rate is ₹7,500 or less, where GST is 5%, not 18%. Change the tax figure before sending.");
 if(stay&&stay.fetchedAt&&Date.now()-Date.parse(stay.fetchedAt)>18e5)warn.push("These rates were read over 30 minutes ago. Read them again before sending.");
 $("qwarn").hidden=!warn.length;$("qwarn").innerHTML=warn.map(esc).join("<br>");
 $("qrows").innerHTML=Q.sel.map(function(q){return Q.occs.map(function(n){var o=q.at[n];return "<tr class='sel'><td>"+esc(roomName(q.p))+"</td><td>"+esc(planLabel(q.p))+"</td><td>"+occName(n)+"</td>"+(o?"<td class='n'>"+inr(o.m.bar)+"</td><td class='n'>"+inr(o.m.net)+"</td><td class='n'>"+inr(o.m.total)+"</td>":"<td class='n' colspan='3'>"+(o===undefined?"Could not be read":"Not offered")+"</td>")+"</tr>"}).join("")}).join("");
@@ -344,11 +341,11 @@ $("cmail").innerHTML=para("Dear "+Q.dear+",")+para("Thank you for confirming "+c
 /* The OCC grid holds only these rows. The company address and GST number start blank: the person types them into the grid, and what they typed is kept if the grid is drawn again.
    What the grid leaves out is shown on screen, not in the email. */
 function typed(k){var e=$("omail").querySelector("td[data-k='"+k+"']");return e?e.textContent.trim():""}
-function occ(){var c=chosen();if(!c)return;var ch=$("chan").value,avg=c.m.varies?" (average)":"",mail=$("gmail").value.trim(),firm=$("cname").value.trim(),addr=typed("addr"),gst=typed("gst");
+function occ(){var c=chosen();if(!c)return;var ch=$("chan").value,mail=$("gmail").value.trim(),firm=$("cname").value.trim(),addr=typed("addr"),gst=typed("gst");
 $("omail").innerHTML=para("Dear OCC team,")+para("Please process the following FIT reservation. The guest has confirmed.")+
-vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Company name",firm],["Company address",addr,"addr"],["GST number",gst,"gst"],["Room category",roomName(c.p)],["Occupancy",occName(c.n)],["Channel",ch],["Rate per room per night (excl. tax)",inr(c.m.net)+avg],["Rate per room per night (incl. tax)",inr(c.m.gross)+avg],["Company guarantee",$("cguar").value||"Yes / No"],["Acc Manager",session?session.call||"":""]])+
+vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Company name",firm],["Company address",addr,"addr"],["GST number",gst,"gst"],["Room category",roomName(c.p)],["Occupancy",occName(c.n)],["Channel",ch],["Rate per room per night (excl. tax)",inr(c.m.net)],["Rate per room per night (incl. tax)",inr(c.m.gross)],["Company guarantee",$("cguar").value||"Yes / No"],["Acc Manager",session?session.call||"":""]])+
 para("Kindly share the confirmation number once processed.")+para("Regards,\n"+(session&&session.call?session.call+"\n":"")+siteName());
-$("occnote").textContent="Type the company address and GST number into the grid below. "+($("cguar").value?"":"Choose Yes or No for company guarantee. ")+(firm?"":"The company name is blank. ")+(mail?"":"The guest email is blank. Add it in step 1. ")+"Not in this email: "+count(Q.rooms,"room")+", "+planLabel(c.p)+(c.m.varies?", and that the rate changes by night ("+c.m.nightly.map(function(v,k){return fd(addDays(Q.cin,k)).slice(0,-5)+": "+inr(v)}).join(", ")+")":"")+". Add these if OCC needs them.";
+$("occnote").textContent="Type the company address and GST number into the grid below. "+($("cguar").value?"":"Choose Yes or No for company guarantee. ")+(firm?"":"The company name is blank. ")+(mail?"":"The guest email is blank. Add it in step 1. ")+"Not in this email: "+count(Q.rooms,"room")+", "+planLabel(c.p)+". Add these if OCC needs them.";
 $("ok2").checked=false;$("done").textContent="";gates()}
 $("cguar").onchange=occ;
 $("cname").oninput=function(){if(!$("s4").classList.contains("locked"))occ()};
