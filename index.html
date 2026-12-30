@@ -66,9 +66,6 @@ td input{margin:0;padding:6px 8px}
 .hand{margin:18px 0}.hand summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--acc);font-weight:600}
 .pickbar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));margin:16px 0 0;align-items:center;justify-content:space-between}.pickbar .btn{margin:0}
 @media(max-width:560px){.pl{grid-template-columns:24px minmax(0,1fr)}.pl .amt{grid-column:2;text-align:left}}
-#co{border:0;border-top:1px solid var(--line);margin:20px 0 0;padding:14px 0 0;min-width:0}#co legend{float:left;width:100%;padding:0;font:600 19px/1.2 "Cormorant Garamond",Georgia,serif}#co legend+p{clear:both;margin:2px 0 10px}
-#caddr{min-height:66px;height:66px}@media(min-width:700px){#co .grid{grid-template-columns:2fr 1fr}}
-#gstlist{display:grid;gap:6px;margin-top:8px}#gstlist button{text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;cursor:pointer;overflow-wrap:anywhere}#gstlist button:hover{border-color:var(--acc)}#gstlist small{display:block;color:var(--mute);font-size:13px}
 footer{padding:0 20px 28px;text-align:center;font-size:12px;color:var(--mute)}
 [hidden]{display:none!important}
 body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
@@ -102,7 +99,8 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <header><div class="hero"><div class="hero-copy"><h1><svg viewBox="0 -740 1790 1030" role="img" aria-label="Foliq"><circle class="dot" cx="1278" cy="-511" r="61"/><path d="M14 0Q11 0 11 -6Q11 -12 14 -12Q44 -12 60 -17Q75 -22 83 -37Q91 -52 96 -81L177 -544Q185 -586 175 -600Q165 -613 121 -613Q118 -613 118 -619Q118 -625 121 -625H508Q516 -625 513 -616Q511 -598 507 -574Q503 -549 500 -526Q496 -503 494 -489Q493 -485 487 -486Q481 -487 482 -490Q485 -543 460 -576Q435 -608 389 -608H327Q297 -608 282 -603Q266 -598 260 -584Q253 -571 247 -543L167 -85Q162 -55 166 -40Q170 -24 192 -18Q213 -12 259 -12Q261 -12 261 -6Q261 0 259 0Q235 0 200 -1Q165 -2 116 -2Q88 -2 62 -1Q35 0 14 0ZM398 -217Q397 -213 391 -214Q385 -214 386 -218Q394 -262 378 -282Q362 -302 320 -302H169L172 -325H327Q368 -325 388 -342Q409 -359 416 -397Q417 -402 423 -401Q429 -400 428 -396Q424 -366 420 -349Q417 -332 413 -313Q409 -290 406 -267Q403 -244 398 -217ZM639 14Q589 14 558 -14Q526 -42 516 -89Q505 -136 515 -193Q527 -252 558 -298Q589 -345 634 -372Q678 -399 729 -399Q782 -399 814 -371Q846 -343 856 -296Q867 -249 856 -193Q843 -128 809 -82Q775 -35 730 -10Q685 14 639 14ZM674 -11Q712 -11 743 -48Q774 -84 786 -149Q793 -189 792 -228Q790 -268 779 -302Q768 -335 748 -355Q728 -375 698 -375Q661 -375 630 -339Q598 -303 585 -236Q577 -195 579 -156Q581 -116 592 -83Q604 -50 624 -30Q645 -11 674 -11ZM977 9Q948 9 941 -14Q934 -37 943 -89L1040 -610Q1047 -649 1034 -658Q1020 -668 976 -646Q972 -645 970 -651Q967 -657 971 -658L1108 -725Q1113 -727 1117 -723Q1121 -719 1120 -717L1005 -89Q999 -59 1004 -46Q1009 -34 1020 -34Q1031 -34 1046 -46Q1062 -58 1082 -77Q1086 -81 1090 -77Q1094 -73 1090 -69Q1058 -32 1031 -12Q1004 9 977 9ZM1233 9Q1206 9 1198 -14Q1189 -36 1200 -89L1241 -297Q1252 -353 1224 -353Q1213 -353 1196 -342Q1179 -330 1159 -309Q1156 -305 1152 -310Q1147 -314 1151 -317Q1186 -357 1214 -376Q1242 -395 1268 -395Q1296 -395 1304 -373Q1312 -351 1302 -302L1261 -89Q1255 -59 1260 -46Q1265 -34 1276 -34Q1287 -34 1304 -46Q1320 -57 1339 -76Q1343 -80 1347 -76Q1351 -71 1347 -68Q1315 -30 1288 -10Q1260 9 1233 9ZM1537 275Q1533 276 1532 270Q1531 264 1535 263Q1558 259 1569 253Q1580 247 1586 232Q1592 216 1598 185L1664 -191L1678 -197Q1655 -130 1620 -83Q1585 -36 1546 -12Q1507 13 1470 13Q1431 13 1410 -18Q1388 -49 1395 -103Q1402 -162 1426 -215Q1451 -268 1488 -310Q1525 -351 1570 -375Q1614 -399 1661 -399Q1680 -399 1699 -392Q1718 -385 1732 -370Q1745 -354 1747 -328L1699 -357Q1712 -359 1730 -374Q1747 -388 1755 -407Q1757 -410 1762 -408Q1768 -407 1767 -405L1661 178Q1654 215 1666 230Q1678 245 1721 239Q1724 237 1726 243Q1728 249 1723 250ZM1511 -44Q1550 -44 1583 -72Q1616 -100 1640 -146Q1665 -193 1674 -246Q1684 -305 1669 -333Q1654 -361 1614 -359Q1561 -359 1518 -310Q1475 -260 1461 -156Q1460 -135 1460 -115Q1461 -95 1466 -79Q1472 -63 1482 -54Q1493 -44 1511 -44Z"/></svg></h1><div id="ttl"></div><p>Live rates, guest quotes and booking handover.</p></div><div class="acts"><span class="tag">Rates require live review</span><button class="btn alt" id="installApp" type="button" hidden>Install app</button><button class="btn alt" id="leave" type="button" hidden>Sign out</button></div></div></header>
 <main>
 <form id="gate"><h2>Sign in</h2><p class="sub">Use the sign-in name and passcode you were given.</p>
-<label>What should we call you?<input id="call" autocomplete="given-name" autocapitalize="words" maxlength="30" placeholder="Your first name" required></label>
+<label>Your name<input id="call" autocomplete="name" autocapitalize="words" maxlength="60" placeholder="First and last name" required></label>
+<label>Your hotel<select id="site" required></select></label>
 <label>Sign-in name<input id="who" autocomplete="username" autocapitalize="none" required></label>
 <label>Passcode<input id="code" type="password" autocomplete="current-password" required></label>
 <button class="btn" id="enter">Sign in</button><p class="note" id="gatemsg" role="status"></p></form>
@@ -113,23 +111,16 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <label>Salutation<select id="gsal"><option value="">Select</option><option>Mr.</option><option>Ms.</option><option>Mrs.</option><option>Dr.</option><option>Prof.</option></select></label>
 <label>First name<input id="gfirst" autocomplete="off" maxlength="60"></label>
 <label>Last name<input id="glast" autocomplete="off" maxlength="60"></label>
+<label>Company name<input id="cname" autocomplete="off" maxlength="120"></label>
 <label>Guest email<input id="gmail" type="email" placeholder="guest@example.com" autocomplete="off"></label>
 <label>Check-in<input type="date" id="cin"></label>
 <label>Check-out<input type="date" id="cout"></label>
-<label>Adults per room<input type="number" id="pax" min="1" max="8" value="2"></label>
+<label>Occupancy to quote<select id="pax"><option value="1">Single</option><option value="2" selected>Double</option><option value="3">Single and double</option></select></label>
 <label>Number of rooms (maximum 3)<select id="nrooms"><option>1</option><option>2</option><option>3</option></select></label>
 <label>Discount authorised (%)<input type="number" id="disc" value="15" min="0" max="100"></label>
 <label>Taxes on room rate (%)<input type="number" id="tax" value="18" min="0" max="100"></label>
 <label style="grid-column:1/-1">Other inclusions (added to the ones the rate already has)<input id="incl" placeholder="Only what this rate really includes, e.g. airport transfer"></label>
 </div>
-<fieldset id="co"><legend>Company details</legend>
-<p class="sub">For the OCC grid. Leave blank for a personal booking.</p>
-<div class="grid"><label>Company name<input id="cname" autocomplete="off" maxlength="120"></label>
-<label>GSTIN<input id="cgst" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20"></label>
-<label style="grid-column:1/-1">Company address<textarea id="caddr" rows="2" autocomplete="off" maxlength="400"></textarea></label></div>
-<button class="btn alt" id="gstgo" type="button">Find GST details</button>
-<p class="note" id="gstmsg" role="status"></p><div id="gstlist"></div>
-</fieldset>
 <div id="wait" aria-hidden="true"><svg viewBox="0 -640 660 660"><path d="M14 0Q11 0 11 -6Q11 -12 14 -12Q44 -12 60 -17Q75 -22 83 -37Q91 -52 96 -81L177 -544Q185 -586 175 -600Q165 -613 121 -613Q118 -613 118 -619Q118 -625 121 -625H508Q516 -625 513 -616Q511 -598 507 -574Q503 -549 500 -526Q496 -503 494 -489Q493 -485 487 -486Q481 -487 482 -490Q485 -543 460 -576Q435 -608 389 -608H327Q297 -608 282 -603Q266 -598 260 -584Q253 -571 247 -543L167 -85Q162 -55 166 -40Q170 -24 192 -18Q213 -12 259 -12Q261 -12 261 -6Q261 0 259 0Q235 0 200 -1Q165 -2 116 -2Q88 -2 62 -1Q35 0 14 0ZM398 -217Q397 -213 391 -214Q385 -214 386 -218Q394 -262 378 -282Q362 -302 320 -302H169L172 -325H327Q368 -325 388 -342Q409 -359 416 -397Q417 -402 423 -401Q429 -400 428 -396Q424 -366 420 -349Q417 -332 413 -313Q409 -290 406 -267Q403 -244 398 -217Z"/><circle cx="571" cy="-61" r="70"/></svg><div><b id="waithotel"></b><span id="waitstay"></span></div></div>
 <p class="note" id="status" role="status"></p>
 <button class="btn" id="go1">Show rooms and plans</button>
@@ -162,6 +153,7 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <h2>4. Booking handover</h2><p class="sub">Choose the option the guest confirmed.</p>
 <label style="max-width:320px">Confirmed option<select id="plan"></select></label>
 <label style="max-width:320px;margin-top:14px">Confirmed occupancy<select id="occsel"></select></label>
+<label style="max-width:320px;margin-top:14px">Company guarantee<select id="cguar"><option value="">Choose</option><option>Yes</option><option>No</option></select></label>
 <label style="max-width:320px;margin-top:14px">Channel<select id="chan"></select></label>
 <p class="note" id="channote" role="status"></p>
 <label style="margin-top:14px">Email to OCC: subject<input id="omails"></label>
@@ -175,7 +167,7 @@ body.shut main>*:not(#gate),body:not(.shut) #gate{display:none}
 <p class="note" id="done"></p>
 </section>
 </main>
-<footer>Developed by Drishti Nanakshahi</footer>
+<footer>Developed by Drishti and Divyaraj</footer>
 
 <script>
 var H=[
@@ -183,7 +175,11 @@ var H=[
 {n:"The Oberoi Amarvilas, Agra",b:"O",id:5256},{n:"The Oberoi Rajvilas, Jaipur",b:"O",id:5276},{n:"The Oberoi Udaivilas, Udaipur",b:"O",id:5261},{n:"The Oberoi Vanyavilas, Ranthambore",b:"O",id:5285},
 {n:"The Oberoi Sukhvilas, New Chandigarh",b:"O",id:5275},{n:"The Oberoi Vindhyavilas, Bandhavgarh",b:"O",id:48143},{n:"The Oberoi Rajgarh Palace, Khajuraho",b:"O",id:97167},{n:"The Oberoi Cecil, Shimla",b:"O",id:5289},{n:"Wildflower Hall, An Oberoi Resort, Shimla",b:"O",id:5255},
 {n:"Trident, Gurgaon",b:"T",id:5281},{n:"Trident, Bandra Kurla, Mumbai",b:"T",id:5278},{n:"Trident, Nariman Point, Mumbai",b:"T",id:5271},{n:"Trident, Chennai",b:"T",id:5260},{n:"Trident, Hyderabad",b:"T",id:5284},{n:"Trident, Bhubaneswar",b:"T",id:5268},{n:"Trident, Agra",b:"T",id:5263},{n:"Trident, Udaipur",b:"T",id:5262}];
-var RATE_API_BASE=(new URLSearchParams(location.search).get("ratesApi")||window.FIT_RATE_API_BASE||"https://fit-rate-desk-live-rates-drishti.onrender.com").replace(/\/+$/,"");
+var RATE_API_BASE="https://fit-rate-desk-live-rates-drishti.onrender.com"; /* fixed, so no link can send a passcode anywhere else */
+/* Where the person works. This is the sign-off on their emails. */
+var SITES=[["RSG","Gurgaon","The Oberoi, Gurgaon and Trident, Gurgaon"],["RSN","New Delhi","The Oberoi, New Delhi"],["RSM","South Mumbai","The Oberoi, Mumbai and Trident, Nariman Point"],["RNM","North Mumbai","Trident, Bandra Kurla"],["RSB","Bengaluru","The Oberoi, Bengaluru"],["RSH","Hyderabad","Trident, Hyderabad"],["RSC","Chennai","Trident, Chennai"],["RSE","Kolkata","The Oberoi Grand, Kolkata"],["RSP","Pune","Oberoi Hotels & Resorts and Trident Hotels, Pune"],["RSA","Ahmedabad","Oberoi Hotels & Resorts and Trident Hotels, Ahmedabad"],
+["AGR","Agra","The Oberoi Amarvilas, Agra and Trident, Agra"],["BHB","Bandhavgarh","The Oberoi Vindhyavilas, Bandhavgarh"],["BBI","Bhubaneswar","Trident, Bhubaneswar"],["JAI","Jaipur","The Oberoi Rajvilas, Jaipur"],["KHJ","Khajuraho","The Oberoi Rajgarh Palace, Khajuraho"],["IXC","New Chandigarh","The Oberoi Sukhvilas, New Chandigarh"],["RAN","Ranthambore","The Oberoi Vanyavilas, Ranthambore"],["SHI","Shimla","The Oberoi Cecil and Wildflower Hall, Shimla"],["UDR","Udaipur","The Oberoi Udaivilas, Udaipur and Trident, Udaipur"]];
+function siteName(){var s=session&&SITES.filter(function(x){return x[0]==session.site})[0];return s?s[2]:""}
 /* Channel codes, and the hotels each one belongs to. Hotels not listed have no set channel, so the person chooses. */
 var CHANNELS=[["RSG","Gurgaon",[5272,5281]],["RSN","New Delhi",[5280]],["RSM","South Mumbai",[5270,5271]],["RNM","North Mumbai",[5278]],["RSB","Bengaluru",[5269]],["RSH","Hyderabad",[5284]],["RSP","Pune",[]],["RSA","Ahmedabad",[]],["RSE","Kolkata",[]],["RSC","Chennai",[5260]]];
 var KIND={ro:"BAR",bb:"BAR",suite:"Suite BAR",offer:"Offer",rack:"Rack rate"};
@@ -200,7 +196,7 @@ function sum(a){return a.reduce(function(x,y){return x+y},0)}
 function num(id,min,max,def){var v=Number($(id).value);return $(id).value===""||!isFinite(v)?def:Math.min(max,Math.max(min,v))}
 function roomName(p){return p.room+(p.bed?" ("+p.bed+")":"")}
 function planLabel(p){return p.kind=="ro"?"Room only":p.kind=="bb"?"With breakfast":p.plan}
-function officialUrl(){var h=cur();return "https://res."+(h.b=="O"?"oberoihotels":"tridenthotels")+".com/?adult="+num("pax",1,8,2)+"&arrive="+$("cin").value+(h.b=="O"?"&brand=OB&config=oberoi&configcode=oberoi&theme=oberoi&themecode=oberoi":"")+"&chain=24188&child=0&currency=INR&depart="+$("cout").value+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1"}
+function officialUrl(){var h=cur();return "https://res."+(h.b=="O"?"oberoihotels":"tridenthotels")+".com/?adult="+adults()+"&arrive="+$("cin").value+(h.b=="O"?"&brand=OB&config=oberoi&configcode=oberoi&theme=oberoi&themecode=oberoi":"")+"&chain=24188&child=0&currency=INR&depart="+$("cout").value+"&hotel="+h.id+"&level=hotel&locale=en-US&pagetype=others&productcurrency=INR&rooms=1"}
 
 /* ---- sign-in: the rate service checks it, this screen only asks ---- */
 var KEY="fit-rate-desk.session",session=null;
@@ -209,7 +205,7 @@ function keep(v){session=v;try{v?localStorage.setItem(KEY,JSON.stringify(v)):loc
 /* Rates start loading behind the welcome, so it adds no waiting time. It plays after signing in, and on the first visit of each day. */
 function hello(fresh){var day=today(),seen="";try{seen=localStorage.getItem("fit-rate-desk.hello");localStorage.setItem("fit-rate-desk.hello",day)}catch(e){}
 if(!fresh&&seen==day||$("hello"))return;
-var hr=new Date().getHours(),who=session?String(session.call||session.name||""):"",greet="Good "+(hr<12?"morning":hr<17?"afternoon":"evening"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+var hr=new Date().getHours(),who=session?String(session.call||session.name||"").trim().split(/\s+/)[0]:"",greet="Good "+(hr<12?"morning":hr<17?"afternoon":"evening"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 var d=document.createElement("div"),gone=false,logo=document.querySelector("h1 svg").innerHTML;
 d.id="hello";d.innerHTML='<div class="wall"></div><svg class="ring" aria-hidden="true"><circle/></svg><div class="hi"><svg viewBox="0 -740 1790 1030" aria-hidden="true">'+logo+'</svg><p role="status"></p></div>';
 var wall=d.children[0],ring=d.querySelector(".ring circle");d.querySelector("p").textContent=greet+(who?", "+who.charAt(0).toUpperCase()+who.slice(1):"");
@@ -229,7 +225,7 @@ function enter(fresh){hello(fresh);document.body.classList.remove("shut");$("lea
 function shut(msg){keep(null);if(search){search.stop.abort();search=null}clearTimeout(timer);clearInterval(ticker);document.body.classList.add("shut");$("leave").hidden=true;$("gatemsg").textContent=msg||"";scrollTo(0,0)}
 $("gate").onsubmit=async function(e){e.preventDefault();var b=$("enter"),t=Date.now(),tick=setInterval(function(){if(Date.now()-t>5000)$("gatemsg").textContent="Waking the rate service. This can take about a minute."},1000);b.disabled=true;$("gatemsg").textContent="Signing in…";
 try{var r=await fetch(RATE_API_BASE+"/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:$("who").value,code:$("code").value})}),j=await r.json().catch(function(){return {}});
-if(r.ok&&j.token){keep({name:j.name,token:j.token,call:$("call").value.trim()});$("code").value="";$("gatemsg").textContent="";enter(true)}else{$("gatemsg").textContent=j.error||"The rate service did not answer. Try again.";$("code").value="";$("code").focus()}}
+if(r.ok&&j.token){keep({name:j.name,token:j.token,call:$("call").value.trim(),site:$("site").value});$("code").value="";$("gatemsg").textContent="";enter(true)}else{$("gatemsg").textContent=j.error||"The rate service did not answer. Try again.";$("code").value="";$("code").focus()}}
 catch(x){$("gatemsg").textContent="Could not reach the rate service. Check your connection and try again."}finally{clearInterval(tick);b.disabled=false}};
 /* Signing out reloads, which also clears the guest details on screen. */
 $("leave").onclick=function(){keep(null);location.reload()};
@@ -237,11 +233,11 @@ $("leave").onclick=function(){keep(null);location.reload()};
 /* ---- live rates: one search covers the whole stay ---- */
 var plans=[],picks=[],stay=null,search=null,timer=null,ticker=null;
 function say(t){$("status").textContent=t}
-function searchKey(){return [cur().id,$("cin").value,$("cout").value,num("pax",1,8,2),Math.floor(num("nrooms",1,3,1))].join("|")}
+function searchKey(){return [cur().id,$("cin").value,$("cout").value,adults(),Math.floor(num("nrooms",1,3,1))].join("|")}
 function problem(){var n=nights(),p=Number($("pax").value),r=Number($("nrooms").value);
 if(!$("cin").value||!$("cout").value||n<1)return "Check-out must be after check-in.";
 if($("cin").value<today())return "Check-in is in the past.";if(n>31)return "Live rates cover up to 31 nights.";
-if(!(Number.isInteger(p)&&p>=1&&p<=8))return "Adults per room must be 1 to 8.";if(!(Number.isInteger(r)&&r>=1&&r<=3))return "Choose 1 to 3 rooms.";return ""}
+if(!(Number.isInteger(r)&&r>=1&&r<=3))return "Choose 1 to 3 rooms.";return ""}
 function fromOld(data){var n=data.nights.length,map={},order=[];data.nights.forEach(function(x,k){(x.categories||[]).forEach(function(c){[["ro",1],["bb",2]].forEach(function(y){if(!(c[y[1]]>0))return;var kind=c[3]=="suite"?"suite":c[3]=="rack"?"rack":y[0],key=c[0]+"|"+y[0];if(!map[key]){map[key]={room:c[0],bed:"",plan:kind=="suite"?"Best Available Rate (Suites)":kind=="rack"?"Rack Rate":"",kind:kind,meals:y[0]=="bb",inclusions:String(c[y[1]+3]||"").split(", ").filter(Boolean),daily:Array(n).fill(null),enough:true,cancel:""};order.push(key)}map[key].daily[k]=c[y[1]]})})});
 return {status:"rates",fetchedAt:data.fetchedAt,plans:order.map(function(k){return map[k]}).filter(function(p){return p.daily.every(Boolean)})}}
 async function ask(url,signal){for(var attempt=0;;attempt++){var stop=new AbortController(),quit=function(){stop.abort()},t=setTimeout(quit,100000);signal.addEventListener("abort",quit);
@@ -254,7 +250,7 @@ if(search)search.stop.abort();clearInterval(ticker);
 var s=search={key:key,busy:true,ok:false,stop:new AbortController(),at:Date.now()},h=cur(),began=Date.now();
 var wait=function(){var sec=Math.round((Date.now()-began)/1000);say("Reading live rates for "+h.n+"… "+sec+"s"+(sec>12?". The rate service sleeps when unused and takes about a minute to wake.":""))};wait();ticker=setInterval(wait,1000);
 s.done=(async function(){try{
-var d=await ask(RATE_API_BASE+"/api/stay?hotel="+h.id+"&arrive="+$("cin").value+"&depart="+$("cout").value+"&adults="+num("pax",1,8,2)+"&rooms=1&need="+Math.floor(num("nrooms",1,3,1))+(force?"&fresh=1":""),s.stop.signal);
+var d=await ask(RATE_API_BASE+"/api/stay?hotel="+h.id+"&arrive="+$("cin").value+"&depart="+$("cout").value+"&adults="+adults()+"&rooms=1&need="+Math.floor(num("nrooms",1,3,1))+(force?"&fresh=1":""),s.stop.signal);
 if(s!==search)return false;clearInterval(ticker);s.busy=false;if(d.nights)d=fromOld(d);
 plans=d.plans||[];picks=[];stay=d;s.at=Date.now();
 if(!plans.length){say(d.status=="closed"?h.n+" shows as closed"+(d.on?" on "+fd(d.on):"")+". Check with the hotel.":"No rooms are available online for this stay"+(d.on?" (from "+fd(d.on)+")":"")+". Try other dates, or check with the hotel.");return false}
@@ -264,14 +260,15 @@ function soon(){clearTimeout(timer);if(search&&search.busy){search.stop.abort();
 
 /* The hotel charges differently for one and two adults, so the other occupancy is read as well, after the main list is ready. */
 var alt={};
+function adults(){return $("pax").value=="1"?1:2}
 function occName(n){return n==1?"Single":n==2?"Double":n+" adults"}
-function occs(){var p=num("pax",1,8,2);return p>2?[1,2,p]:[1,2]}
-function readOthers(force){var base=[cur().id,$("cin").value,$("cout").value].join("|"),h=cur().id,a=$("cin").value,b=$("cout").value,need=Math.floor(num("nrooms",1,3,1)),pax=num("pax",1,8,2);
+function occs(){var v=$("pax").value;return v=="1"?[1]:v=="2"?[2]:[1,2]}
+function readOthers(force){var base=[cur().id,$("cin").value,$("cout").value].join("|"),h=cur().id,a=$("cin").value,b=$("cout").value,need=Math.floor(num("nrooms",1,3,1)),pax=adults();
 return Promise.all(occs().filter(function(n){return n!=pax}).map(function(n){var k=base+"|"+n,had=alt[k];if(had&&!force&&(had.busy||had.ok&&Date.now()-had.at<6e5))return had.done;
 var x=alt[k]={busy:true,ok:false,plans:[],at:Date.now()};
 x.done=ask(RATE_API_BASE+"/api/stay?hotel="+h+"&arrive="+a+"&depart="+b+"&adults="+n+"&rooms=1&need="+need+(force?"&fresh=1":""),new AbortController().signal).then(function(d){x.plans=(d.nights?fromOld(d):d).plans||[];x.ok=true;x.at=Date.now()}).catch(function(){}).then(function(){x.busy=false});return x.done}))}
 /* The same room and plan for another number of adults: a plan, null if it is not offered, or undefined if it could not be read. */
-function planFor(p,n){if(p.byOcc)return p.byOcc[n]?Object.assign({},p,{daily:p.byOcc[n]}):null;if(n==num("pax",1,8,2))return p;
+function planFor(p,n){if(p.byOcc)return p.byOcc[n]?Object.assign({},p,{daily:p.byOcc[n]}):null;if(n==adults())return p;
 var x=alt[[cur().id,$("cin").value,$("cout").value,n].join("|")];if(!x||!x.ok)return undefined;
 return x.plans.filter(function(q){return q.room==p.room&&q.bed==p.bed&&q.plan==p.plan&&q.meals==p.meals})[0]||null}
 
@@ -305,28 +302,33 @@ var Q={};
 function table(head,body){var c="border:1px solid #8a8378;padding:6px 8px;vertical-align:top;text-align:left";
 return "<table style='border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'><tr>"+head.map(function(h){return "<th style='"+c+";background:#f1e9d7'>"+esc(h)+"</th>"}).join("")+"</tr>"+body.map(function(r){return "<tr>"+r.map(function(v){return "<td style='"+c+"'>"+esc(v).replace(/\n/g,"<br>")+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
 function vgrid(rows){var c="border:1px solid #8a8378;padding:6px 10px;vertical-align:top;text-align:left";
-return "<table style='min-width:0;border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'>"+rows.map(function(x){return "<tr><th style='"+c+";background:#f1e9d7'>"+esc(x[0])+"</th><td style='"+c+"'>"+esc(x[1]).replace(/\n/g,"<br>")+"</td></tr>"}).join("")+"</table>"}
+return "<table style='min-width:0;border-collapse:collapse;font:13px Arial,sans-serif;color:#1d1a16;margin:10px 0'>"+rows.map(function(x){return "<tr><th style='"+c+";background:#f1e9d7'>"+esc(x[0])+"</th><td"+(x[2]?" data-k='"+x[2]+"'":"")+" style='"+c+"'>"+esc(x[1]).replace(/\n/g,"<br>")+"</td></tr>"}).join("")+"</table>"}
 function guestFull(){return [$("gsal").value,$("gfirst").value.trim(),$("glast").value.trim()].filter(Boolean).join(" ")}
 function guestGap(){var g=[["gsal","Choose a salutation."],["gfirst","Enter the guest's first name."],["glast","Enter the guest's last name."]].filter(function(x){return !$(x[0]).value.trim()})[0];if(g)$(g[0]).focus();return g?g[1]:""}
 function para(t){return "<p style='margin:0 0 10px'>"+esc(t).replace(/\n/g,"<br>")+"</p>"}
 function inclusions(p){var a=p.inclusions.length?p.inclusions.filter(function(x){return !/^(preferential rate|minimum stay)/i.test(x)}):["Accommodation","Internet access"].concat(p.meals?["Breakfast"]:[]),x=$("incl").value.trim();if(x)a.push(x);return a.join(", ")}
-function rateCell(o){if(o===undefined)return "On request";if(!o)return "Not offered for these dates";var a=o.m.varies?"average ":"";return a+inr(o.m.net)+" excl. tax\n"+a+inr(o.m.gross)+" incl. "+Q.tax+"% tax"}
-function nightNote(q,only){return Q.occs.filter(function(n){return q.at[n]&&q.at[n].m.varies&&(!only||n==only)}).map(function(n){return para(roomName(q.p)+", "+planLabel(q.p)+", "+occName(n).toLowerCase()+(n<3?" occupancy":"")+", night by night per room (excl. tax): "+q.at[n].m.nightly.map(function(v,k){return fd(addDays(Q.cin,k))+": "+inr(v)}).join("; "))}).join("")}
+function signOff(){return "Warm regards,\nSales Team\n"+siteName()}
+/* Nights at the same price are grouped, so a changing rate still fits in its cell. */
+function rateCell(o){if(o===undefined)return "On request";if(!o)return "Not offered for these dates";var a=[],line=function(v){return inr(v)+" excl. tax\n"+inr(v*(100+Q.tax)/100)+" incl. "+Q.tax+"% tax"};if(!o.m.varies)return line(o.m.net);
+o.m.nightly.forEach(function(v,k){var g=a[a.length-1];if(g&&g.v==v)g.to=k;else a.push({v:v,from:k,to:k})});
+return a.map(function(g){var d=function(k){return fd(addDays(Q.cin,k)).slice(0,-5)};return d(g.from)+(g.to>g.from?" to "+d(g.to):"")+":\n"+line(g.v)}).join("\n")}
+/* Plan and inclusions appear only when something other than a regular room and breakfast plan is being offered. */
+function regular(p){return p.kind=="bb"&&!$("incl").value.trim()}
+function offerTable(list,ns){var more=list.some(function(q){return !regular(q.p)});
+return table(["Check-in date","Check-out date","Room category"].concat(ns.map(function(n){return "Rate per room per night ("+occName(n).toLowerCase()+" occupancy)"}),more?["Plan","Inclusions"]:[]),
+list.map(function(q){return [fd(Q.cin),fd(Q.cout),roomName(q.p)].concat(ns.map(function(n){return rateCell(q.at[n])}),more?[q.p.kind=="bb"?"Room and breakfast":planLabel(q.p),inclusions(q.p)]:[])}))}
 function quote(){
-Q={cin:$("cin").value,cout:$("cout").value,hotel:cur().n,id:cur().id,guest:guestFull(),dear:$("gsal").value+" "+$("glast").value.trim(),occs:occs(),n:nights(),d:num("disc",0,100,0),tax:num("tax",0,100,0),rooms:Math.floor(num("nrooms",1,3,1)),pax:num("pax",1,8,2)};
+Q={cin:$("cin").value,cout:$("cout").value,hotel:cur().n,id:cur().id,guest:guestFull(),dear:$("gsal").value+" "+$("glast").value.trim(),occs:occs(),n:nights(),d:num("disc",0,100,0),tax:num("tax",0,100,0),rooms:Math.floor(num("nrooms",1,3,1)),pax:adults()};
 Q.sel=picks.map(function(i){var p=plans[i],at={};Q.occs.forEach(function(n){var x=planFor(p,n);at[n]=x?{p:x,m:money(x)}:x});return {p:p,m:money(p),at:at}});
 $("qsub").textContent=Q.hotel+" · "+fd(Q.cin)+" to "+fd(Q.cout)+" · "+count(Q.n,"night")+" · "+Q.d+"% off · "+count(Q.rooms,"room")+" · "+Q.tax+"% tax";
 var warn=[];Q.sel.forEach(function(q){warnings(q.p).forEach(function(w){var t=roomName(q.p)+", "+planLabel(q.p)+": "+w;if(warn.indexOf(t)<0)warn.push(t)})});
-Q.sel.forEach(function(q){Q.occs.forEach(function(n){if(q.at[n]===undefined)warn.push(roomName(q.p)+", "+planLabel(q.p)+": the "+occName(n).toLowerCase()+" rate could not be read. The email says “On request”. Go back and press Read rates again, or type the rate into the email.")})});
+Q.sel.forEach(function(q){Q.occs.forEach(function(n){if(q.at[n]===undefined)warn.push(roomName(q.p)+", "+planLabel(q.p)+": the "+occName(n).toLowerCase()+" rate could not be read. The email says “On request”. Press Read rates again in step 2, or type the rate into the email.")})});
 if(Q.tax==18&&Q.sel.some(function(q){return Q.occs.some(function(n){return q.at[n]&&q.at[n].m.nightly.some(function(v){return v<=7500})})}))warn.push("A nightly rate is ₹7,500 or less, where GST is 5%, not 18%. Change the tax figure before sending.");
 if(stay&&stay.fetchedAt&&Date.now()-Date.parse(stay.fetchedAt)>18e5)warn.push("These rates were read over 30 minutes ago. Read them again before sending.");
 $("qwarn").hidden=!warn.length;$("qwarn").innerHTML=warn.map(esc).join("<br>");
 $("qrows").innerHTML=Q.sel.map(function(q){return Q.occs.map(function(n){var o=q.at[n];return "<tr class='sel'><td>"+esc(roomName(q.p))+"</td><td>"+esc(planLabel(q.p))+"</td><td>"+occName(n)+"</td>"+(o?"<td class='n'>"+inr(o.m.bar)+"</td><td class='n'>"+inr(o.m.net)+"</td><td class='n'>"+inr(o.m.total)+"</td>":"<td class='n' colspan='3'>"+(o===undefined?"Could not be read":"Not offered")+"</td>")+"</tr>"}).join("")}).join("");
 $("qmails").value="Your stay at "+Q.hotel+", "+fd(Q.cin)+" to "+fd(Q.cout);
-$("qmail").innerHTML=para("Dear "+Q.dear+",")+para("Thank you for your interest in "+Q.hotel+". We are pleased to share our proposal for your stay.")+
-vgrid([["Hotel",Q.hotel],["Check-in date",fd(Q.cin)],["Check-out date",fd(Q.cout)],["Number of nights",Q.n],["Number of rooms",Q.rooms]])+
-table(["Room category","Plan"].concat(Q.occs.map(function(n){return "Rate per room per night, "+(n<3?occName(n).toLowerCase()+" occupancy":occName(n))}),["Inclusions","Total for the stay, "+count(Q.rooms,"room")+" (incl. tax)"]),Q.sel.map(function(q){return [roomName(q.p),planLabel(q.p)].concat(Q.occs.map(function(n){return rateCell(q.at[n])}),[inclusions(q.p),Q.occs.filter(function(n){return q.at[n]}).map(function(n){return occName(n)+": "+inr(q.at[n].m.grandTotal)}).join("\n")])}))+
-Q.sel.map(function(q){return nightNote(q)}).join("")+para("Please reply with your preferred option, and single or double occupancy, to confirm the reservation.")+para("Warm regards,\nSales Team\n"+Q.hotel);
+$("qmail").innerHTML=para("Dear "+Q.dear+",")+para("Thank you for your interest in "+Q.hotel+". We are pleased to share our proposal for "+count(Q.rooms,"room")+".")+offerTable(Q.sel,Q.occs)+para("Please reply with your preferred option to confirm the reservation.")+para(signOff());$("omail").innerHTML="";$("cguar").value="";
 $("plan").innerHTML=Q.sel.map(function(q,i){return "<option value='"+i+"'>"+esc(roomName(q.p)+", "+planLabel(q.p))+"</option>"}).join("");
 $("ok1").checked=false;gates()}
 function chosen(){var q=Q.sel&&Q.sel[+$("plan").value],n=+$("occsel").value;return q&&q.at[n]?{q:q,p:q.at[n].p,m:q.at[n].m,n:n}:null}
@@ -335,47 +337,24 @@ var q=Q.sel[+$("plan").value];if(!q)return;var had=+$("occsel").value,can=Q.occs
 $("occsel").innerHTML=can.map(function(n){return "<option value='"+n+"'>"+occName(n)+"</option>"}).join("");$("occsel").value=can.indexOf(had)>=0?had:can.indexOf(Q.pax)>=0?Q.pax:can[0];
 $("omails").value="FIT booking request, "+Q.guest+", "+fd(Q.cin);
 var own=CHANNELS.filter(function(c){return c[2].indexOf(Q.id)>=0})[0];$("chan").value=own?own[0]:"";$("channote").textContent=own?"":"No channel is set for this hotel. Choose one to finish the OCC email.";occ();guestMail()}
-function guestMail(){var c=chosen();if(!c)return;var avg=c.m.varies?" (average)":"";
+function guestMail(){var c=chosen();if(!c)return;
 $("cmails").value="Reservation confirmed, "+Q.hotel;
-$("cmail").innerHTML=para("Dear "+Q.dear+",")+para("Thank you for confirming. Your reservation is being processed with the details below. Our reservations team will share your confirmation number shortly.")+
-vgrid([["Hotel",Q.hotel],["Name of guest",Q.guest],["Check-in date",fd(Q.cin)],["Check-out date",fd(Q.cout)],["Number of rooms",Q.rooms],["Room category",roomName(c.p)],["Plan",planLabel(c.p)],["Occupancy",occName(c.n)],["Rate per room per night (excl. tax)",inr(c.m.net)+avg],["Rate per room per night (incl. tax)",inr(c.m.gross)+avg],["Inclusions",inclusions(c.p)],["Total for the stay (incl. tax)",inr(c.m.grandTotal)]])+
-nightNote(c.q,c.n)+(c.p.cancel?para("Cancellation policy: "+c.p.cancel):"")+para("We look forward to welcoming you.")+para("Warm regards,\nSales Team\n"+Q.hotel)}
+$("cmail").innerHTML=para("Dear "+Q.dear+",")+para("Thank you for confirming "+count(Q.rooms,"room")+" at "+Q.hotel+". Your reservation is being processed with the details below. Our reservations team will share your confirmation number shortly.")+offerTable([c.q],[c.n])+(c.p.cancel?para("Cancellation policy: "+c.p.cancel):"")+para("We look forward to welcoming you.")+para(signOff())}
 
-/* The OCC grid holds only these thirteen rows. What it leaves out is shown on screen, not in the email. */
-function occ(){var c=chosen();if(!c)return;var ch=$("chan").value,avg=c.m.varies?" (average)":"",mail=$("gmail").value.trim(),co=company();
+/* The OCC grid holds only these rows. The company address and GST number start blank: the person types them into the grid, and what they typed is kept if the grid is drawn again.
+   What the grid leaves out is shown on screen, not in the email. */
+function typed(k){var e=$("omail").querySelector("td[data-k='"+k+"']");return e?e.textContent.trim():""}
+function occ(){var c=chosen();if(!c)return;var ch=$("chan").value,avg=c.m.varies?" (average)":"",mail=$("gmail").value.trim(),firm=$("cname").value.trim(),addr=typed("addr"),gst=typed("gst");
 $("omail").innerHTML=para("Dear OCC team,")+para("Please process the following FIT reservation. The guest has confirmed.")+
-vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Company name",co.name||"Not provided"],["Company address",co.address||"Not provided"],["GST details",co.gst||"Not provided"],["Room category",roomName(c.p)],["Occupancy",occName(c.n)],["Channel",ch],["Rate per room per night (excl. tax)",inr(c.m.net)+avg],["Rate per room per night (incl. tax)",inr(c.m.gross)+avg]])+
-para("Kindly share the confirmation number once processed.")+para("Regards,\nSales Management Associate");
-var gaps=[["company name",co.name],["company address",co.address],["GST details",co.gst]].filter(function(x){return !x[1]}).map(function(x){return x[0]});
-$("occnote").textContent=(mail?"":"The guest email is blank. Add it in step 1. ")+(gaps.length?"Missing "+gaps.join(", ")+". Add in step 1, unless this is a personal booking. ":"")+(gst&&gst.status&&!/^active$/i.test(gst.status)?"This GST registration shows as "+gst.status+". Check it before sending. ":"")+"Not in this email: "+count(Q.rooms,"room")+", "+planLabel(c.p)+(c.m.varies?", and that the rate changes by night ("+c.m.nightly.map(function(v,k){return fd(addDays(Q.cin,k)).slice(0,-5)+": "+inr(v)}).join(", ")+")":"")+". Add these if OCC needs them.";
+vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Company name",firm],["Company address",addr,"addr"],["GST number",gst,"gst"],["Room category",roomName(c.p)],["Occupancy",occName(c.n)],["Channel",ch],["Rate per room per night (excl. tax)",inr(c.m.net)+avg],["Rate per room per night (incl. tax)",inr(c.m.gross)+avg],["Company guarantee",$("cguar").value||"Yes / No"],["Acc Manager",session?session.call||"":""]])+
+para("Kindly share the confirmation number once processed.")+para("Regards,\n"+(session&&session.call?session.call+"\n":"")+siteName());
+$("occnote").textContent="Type the company address and GST number into the grid below. "+($("cguar").value?"":"Choose Yes or No for company guarantee. ")+(firm?"":"The company name is blank. ")+(mail?"":"The guest email is blank. Add it in step 1. ")+"Not in this email: "+count(Q.rooms,"room")+", "+planLabel(c.p)+(c.m.varies?", and that the rate changes by night ("+c.m.nightly.map(function(v,k){return fd(addDays(Q.cin,k)).slice(0,-5)+": "+inr(v)}).join(", ")+")":"")+". Add these if OCC needs them.";
 $("ok2").checked=false;$("done").textContent="";gates()}
-
-/* ---- company and GST details: looked up through the rate service, or typed by hand ---- */
-var gst=null;
-function cleanGst(){return $("cgst").value.toUpperCase().replace(/[^0-9A-Z]/g,"")}
-/* The last character of a GSTIN is a check digit, so most typing mistakes show before a lookup is spent. */
-function goodGst(s){if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}$/.test(s))return false;var A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",n=0;for(var i=0;i<14;i++){var v=A.indexOf(s[i])*(i%2+1);n+=Math.floor(v/36)+v%36}return A[(36-n%36)%36]==s[14]}
-function company(){var g=cleanGst(),x=gst&&gst.gstin==g?gst:null;return {name:$("cname").value.trim(),address:$("caddr").value.trim(),gst:g?["GSTIN: "+g].concat(x?["Registered name: "+x.legalName,"Status: "+x.status+(x.state?", "+x.state:"")]:[]).join("\n"):""}}
-function coChanged(){if(!$("s4").classList.contains("locked"))occ()}
-function gstSay(t,link){$("gstmsg").textContent=t;if(link){var a=document.createElement("a");a.href="https://services.gst.gov.in/services/searchtp";a.target="_blank";a.rel="noopener";a.textContent="Open the GST portal";$("gstmsg").append(" ",a)}}
-var gstTurn=0;
-async function gstAsk(query){var stop=new AbortController(),t=setTimeout(function(){stop.abort()},70000);
-try{var r=await fetch(RATE_API_BASE+"/api/gst?"+query,{signal:stop.signal,headers:session?{Authorization:"Bearer "+session.token}:{}}),j=await r.json().catch(function(){return {}});if(r.status===401){shut("Your sign-in has ended. Sign in again.");return null}if(!r.ok)throw new Error(r.status===404&&!j.error?"GST lookup is not switched on yet. Type the details in, or check them on the GST portal.":j.error||"The GST lookup did not answer. Type the details in.");return j}
-catch(e){throw e instanceof TypeError||e.name=="AbortError"?new Error("The GST lookup could not be reached. Try again, or type the details in."):e}finally{clearTimeout(t)}}
-async function gstLook(gstin){var picked=!!gstin, turn=++gstTurn,b=$("gstgo"),name=$("cname").value.trim();gstin=gstin||cleanGst();$("gstlist").innerHTML="";
-if(gstin&&!picked&&!goodGst(gstin)){gstSay("That GSTIN is not valid. Check its 15 characters, or clear it to search by company name.");return}
-if(!gstin&&name.length<3){gstSay("Enter the company name or its GSTIN first.");return}
-b.disabled=true;gstSay(gstin?"Reading the GST details…":"Searching for "+name+"…");
-try{var j=await gstAsk(gstin?"gstin="+gstin:"name="+encodeURIComponent(name));if(!j||turn!=gstTurn)return;
-if(j.company){var c=gst=j.company;$("cgst").value=c.gstin;$("cname").value=c.legalName||name;$("caddr").value=c.address||$("caddr").value;gstSay("Filled in for "+(c.tradeName||c.legalName)+(c.state?", "+c.state:"")+". Status: "+c.status+"."+(c.address?"":" No address came back, so type it in."));coChanged()}
-else if(!j.matches||!j.matches.length)gstSay("No GST registration was found for that name. Try the full registered name, or enter the GSTIN.",true);
-else{gstSay("A company has a separate GSTIN for each state. Choose the one the guest wants billed.");$("gstlist").innerHTML=j.matches.map(function(m){return "<button type='button' data-g='"+esc(m.gstin)+"'>"+esc(m.legalName||m.tradeName)+"<small>"+esc([m.state,m.gstin,m.status].filter(Boolean).join(" · "))+"</small></button>"}).join("")}
-}catch(e){if(turn==gstTurn)gstSay(e.message,true)}finally{if(turn==gstTurn)b.disabled=false}}
-$("gstgo").onclick=function(){gstLook()};
-$("gstlist").onclick=function(e){var b=e.target.closest("button");if(b)gstLook(b.dataset.g)};
-["cname","cgst","caddr"].forEach(function(k){$(k).oninput=function(){if(k!="caddr"&&!$("gstgo").disabled){$("gstlist").innerHTML="";gstSay("")}if(k=="cname")gst=null;coChanged()}});
+$("cguar").onchange=occ;
+$("cname").oninput=function(){if(!$("s4").classList.contains("locked"))occ()};
 
 /* ---- wiring ---- */
+$("site").innerHTML="<option value=''>Choose your hotel</option>"+SITES.map(function(s){return "<option value='"+s[0]+"'>"+esc(s[1]+": "+s[2])+"</option>"}).join("");
 $("chan").innerHTML="<option value=''>Choose a channel</option>"+CHANNELS.map(function(c){return "<option value='"+c[0]+"'>"+c[0]+", "+esc(c[1])+"</option>"}).join("");
 $("chan").onchange=function(){$("channote").textContent=this.value?"":"Choose a channel to finish the OCC email.";occ()};
 $("hotel").innerHTML=["O","T"].map(function(b){return "<optgroup label='"+(b=="O"?"Oberoi":"Trident")+"'>"+H.map(function(h,i){return h.b==b?"<option value='"+i+"'>"+esc(h.n)+"</option>":""}).join("")+"</optgroup>"}).join("");
@@ -389,8 +368,8 @@ if(ok||b.dataset.fail&&!problem()){$("hnote").hidden=ok;$("hnote").textContent=o
 $("again").onclick=async function(){this.disabled=true;this.textContent="Reading…";stale(2);var ok=await find(true);this.disabled=false;this.textContent="Read rates again";$("hnote").hidden=ok;$("hnote").textContent=ok?"":$("status").textContent;drawList()};
 $("show").onchange=drawList;
 $("list").onchange=function(e){var i=+e.target.dataset.i;picks=e.target.checked?picks.concat(i):picks.filter(function(x){return x!=i});stale(2);pickText()};
-$("madd").onclick=function(){var room=$("mroom").value.trim(),one=Number($("mbar1").value),two=Number($("mbar2").value),k=$("mplan").value,by={},n=nights();if(!room||!(one>0||two>0)){$("picked").textContent="Enter a room category and at least one BAR";return}if(one>0)by[1]=Array(n).fill(one);if(two>0)by[2]=Array(n).fill(two);plans.push({room:room,bed:"",plan:"",kind:k,meals:k=="bb",inclusions:[],daily:by[num("pax",1,8,2)]||by[2]||by[1],byOcc:by,enough:true,cancel:"",hand:true});picks.push(plans.length-1);$("mroom").value=$("mbar1").value=$("mbar2").value="";stale(2);drawList()};
-$("go2").onclick=async function(){var gap=guestGap();if(gap){$("picked").textContent=gap;return}var b=this,key=searchKey(),had=picks.join();b.disabled=true;b.textContent="Reading single and double rates…";await readOthers();b.textContent="Build quote";b.disabled=!picks.length;if(key!=searchKey()||had!=picks.join()||!picks.length)return;quote();open2(3)};
+$("madd").onclick=function(){var room=$("mroom").value.trim(),one=Number($("mbar1").value),two=Number($("mbar2").value),k=$("mplan").value,by={},n=nights();if(!room||!(one>0||two>0)){$("picked").textContent="Enter a room category and at least one BAR";return}if(one>0)by[1]=Array(n).fill(one);if(two>0)by[2]=Array(n).fill(two);plans.push({room:room,bed:"",plan:"",kind:k,meals:k=="bb",inclusions:[],daily:by[adults()]||by[2]||by[1],byOcc:by,enough:true,cancel:"",hand:true});picks.push(plans.length-1);$("mroom").value=$("mbar1").value=$("mbar2").value="";stale(2);drawList()};
+$("go2").onclick=async function(){var gap=guestGap();if(gap){$("picked").textContent=gap;return}var b=this,key=searchKey(),had=picks.join();b.disabled=true;b.textContent="Preparing the quote…";await readOthers();b.textContent="Build quote";b.disabled=!picks.length;if(key!=searchKey()||had!=picks.join()||!picks.length)return;quote();open2(3)};
 $("ok1").onchange=gates;
 $("qmails").oninput=$("qmail").oninput=function(){$("ok1").checked=false;gates()};
 $("omails").oninput=$("cmails").oninput=$("omail").oninput=$("cmail").oninput=function(){$("ok2").checked=false;$("done").textContent="";gates()};
@@ -407,7 +386,7 @@ $("copen").onclick=function(){mail("cmail",$("gmail").value)};
 var installEvent=null,installButton=$("installApp");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvent=e;installButton.hidden=false});installButton.onclick=async function(){if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;installButton.hidden=true};window.addEventListener("appinstalled",function(){installButton.hidden=true});if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
 
 $("cin").min=today();$("cin").value=addDays(today(),1);$("cout").min=$("cout").value=addDays(today(),2);brand();gates();drawList();
-if(session)enter();else fetch(RATE_API_BASE+"/health").then(function(r){return r.json()}).then(function(j){if(j.ok&&!j.login&&!session)enter()}).catch(function(){});
+if(session&&siteName())enter();else shut(session?"Choose your hotel and sign in again.":"")
 </script>
 </body>
 </html>

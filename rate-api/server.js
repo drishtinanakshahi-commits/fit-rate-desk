@@ -30,7 +30,6 @@ const hotels = {
   5284: { brand: 'T', theme: 'TridentHyderabad' },
   5268: { brand: 'T', theme: 'TridentBhubaneswar' }
 };
-const GST_KEY = (process.env.GST_API_KEY || '').trim();
 const CACHE_MS = 10 * 60000;
 const READ_MS = [15000, 45000]; // a stalled page is dropped and opened once more
 const AT_ONCE = 2;
@@ -187,7 +186,7 @@ app.use((req, res, nextStep) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   nextStep();
 });
-app.get('/health', (_req, res) => res.json({ ok: true, service: 'FIT Rate Desk live rates', version: 4, login: true, gst: Boolean(GST_KEY) }));
+app.get('/health', (_req, res) => res.json({ ok: true, service: 'FIT Rate Desk live rates', version: 3, login: true }));
 app.post('/api/login', express.json({ limit: '2kb' }), (req, res) => {
   if (!people.size) return sendJson(res, 503, { error: 'Logins are not set up yet. Ask the app owner.' });
   const id = String(req.body?.name || '').trim().toLowerCase().slice(0, 100), code = String(req.body?.code || '').trim(), person = people.get(id);
@@ -229,53 +228,6 @@ app.get('/api/stay', async (req, res) => {
   } catch (e) {
     console.error('Rate read failed', key, e.message);
     if (here) sendJson(res, 502, { error: 'The hotel booking page could not be read right now. Try again, or open its official page.' });
-  }
-});
-/* GST details. GST_API_KEY is set in Render only. The lookup is run by GSTVerify (gst.getbusiness.co.in), because
-   the government portal has no name search and asks for a captcha. Every lookup costs a credit, so answers are kept for a day. */
-const GST_BASE = process.env.GST_API_BASE || 'https://gst.getbusiness.co.in/api/v1';
-const gstCache = new Map(), gstUse = new Map();
-const text = (v, max = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
-async function gstCall(path) {
-  const r = await fetch(GST_BASE + path, { headers: { 'X-API-Key': GST_KEY, Accept: 'application/json' }, signal: AbortSignal.timeout(20000) });
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j || j.success === false) throw Object.assign(new Error(`The GST service answered ${r.status}.`), { status: r.status });
-  return j.data;
-}
-const company = d => ({ gstin: text(d.gstin, 15), legalName: text(d.legal_name), tradeName: text(d.trade_name), status: text(d.status, 40), state: text(d.state, 60),
-  address: [text(d.address, 400), text(d.pincode, 10)].filter((v, i, a) => v && (i === 0 || !a[0].includes(v))).join(', ') });
-app.get('/api/gst', async (req, res) => {
-  const person = whoIs(req);
-  if (!person) return sendJson(res, 401, { error: 'Sign in to look up GST details.' });
-  const gstin = String(req.query.gstin || '').toUpperCase().trim(), name = text(req.query.name, 80);
-  if (gstin ? !/^\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}$/.test(gstin) : name.length < 3) return sendJson(res, 400, { error: 'Enter a company name or a 15-character GSTIN.' });
-  if (!GST_KEY) return sendJson(res, 503, { error: 'GST lookup is not switched on yet. Type the details in, or check them on the GST portal.' });
-  const now = Date.now(), key = gstin || 'name ' + name.toLowerCase(), hit = gstCache.get(key);
-  if (hit && now - hit.time < 86400000) return sendJson(res, 200, hit.value);
-  const used = (gstUse.get(person.name) || []).filter(t => now - t < 3600000);
-  if (used.length >= 40) return sendJson(res, 429, { error: 'Too many GST lookups this hour. Type the details in, or try later.' });
-  used.push(now); gstUse.set(person.name, used);
-  try {
-    let value;
-    if (gstin) {
-      const d = await gstCall('/verify/' + gstin);
-      if (text(d?.gstin, 15).toUpperCase() !== gstin) throw new Error('The GST service answered for a different GSTIN.');
-      value = { company: company(d) };
-    } else {
-      const list = await gstCall('/search/name/' + encodeURIComponent(name));
-      value = { matches: (Array.isArray(list) ? list : []).map(company).filter(m => m.gstin)
-        .sort((a, b) => /^active$/i.test(b.status) - /^active$/i.test(a.status)).slice(0, 25) };
-    }
-    if (gstCache.size > 500) gstCache.clear();
-    gstCache.set(key, { time: now, value });
-    sendJson(res, 200, value);
-  } catch (e) {
-    console.error('GST lookup failed', e.message);
-    const [status, error] = e.status === 404 ? [404, 'No GST registration was found. Check the details, or type them in.']
-      : e.status === 422 ? [400, 'The GST service did not accept that. Check it, or type the details in.']
-      : e.status === 401 || e.status === 402 || e.status === 403 ? [503, 'The GST lookup account needs attention. Tell the app owner, and type the details in for now.']
-      : e.status === 429 ? [429, 'The GST service is busy. Try again in a minute.'] : [502, 'The GST service did not answer. Try again, or type the details in.'];
-    sendJson(res, status, { error });
   }
 });
 app.use((err, _req, res, _next) => sendJson(res, err.status === 413 || err.status === 400 ? 400 : 500, { error: 'That request could not be read.' }));

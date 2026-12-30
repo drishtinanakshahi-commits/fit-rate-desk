@@ -23,10 +23,6 @@ Names ignore capitals. Passcodes need 8 or more characters and cannot contain a 
 
 `adults` is per room. `need` is the number of rooms wanted, used only to flag plans with too few rooms left. Up to 31 nights.
 
-## GST details
-
-`/api/gst?name=...` lists matching registrations, and `/api/gst?gstin=...` returns one with its address. Both need a sign-in. Lookups go to GSTVerify (gst.getbusiness.co.in). Set its key as `GST_API_KEY` in Render, never in this repository. Without a key the app asks for the details to be typed in.
-
 ## Run locally
 
     docker build -t fit-rate-desk-live-rates .
@@ -34,6 +30,6 @@ Names ignore capitals. Passcodes need 8 or more characters and cannot contain a 
 
 ## Deploy
 
-`render.yaml` in the repository root describes the Render service. If Render does not deploy new commits by itself, use Manual Deploy, then Deploy latest commit. `/health` shows `"version":4` when this version is running.
+`render.yaml` in the repository root describes the Render service. If Render does not deploy new commits by itself, use Manual Deploy, then Deploy latest commit. `/health` shows `"version":3` when this version is running.
 
 Free services sleep after 15 idle minutes and take about a minute to wake.
