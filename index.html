@@ -340,12 +340,14 @@ $("cmail").innerHTML=para("Dear "+Q.dear+",")+para("Thank you for confirming "+c
 
 /* The OCC grid holds only these rows. The company address and GST number start blank: the person types them into the grid, and what they typed is kept if the grid is drawn again.
    What the grid leaves out is shown on screen, not in the email. */
+/* Oberoi and Trident bookings go to different reservations desks. */
+function occTo(){return H.filter(function(h){return h.id==Q.id})[0].b=="O"?"reservations@oberoigroup.com":"reservations@tridenthotels.com"}
 function typed(k){var e=$("omail").querySelector("td[data-k='"+k+"']");return e?e.textContent.trim():""}
 function occ(){var c=chosen();if(!c)return;var ch=$("chan").value,mail=$("gmail").value.trim(),firm=$("cname").value.trim(),addr=typed("addr"),gst=typed("gst");
 $("omail").innerHTML=para("Dear OCC team,")+para("Please process the following FIT reservation. The guest has confirmed.")+
-vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Company name",firm],["Company address",addr,"addr"],["GST number",gst,"gst"],["Room category",roomName(c.p)],["Occupancy",occName(c.n)],["Channel",ch],["Rate per room per night (excl. tax)",inr(c.m.net)],["Rate per room per night (incl. tax)",inr(c.m.gross)],["Company guarantee",$("cguar").value||"Yes / No"],["Acc Manager",session?session.call||"":""]])+
+vgrid([["Name of the hotel",Q.hotel],["Check-in",fd(Q.cin)],["Check-out",fd(Q.cout)],["Name of guest",Q.guest],["Guest email",mail],["Company name",firm],["Company address",addr,"addr"],["GST number",gst,"gst"],["Number of rooms",Q.rooms],["Room category",roomName(c.p)],["Plan",c.p.kind=="bb"?"Room and breakfast":planLabel(c.p)],["Occupancy",occName(c.n)],["Channel",ch],["Rate per room per night (excl. tax)",inr(c.m.net)],["Rate per room per night (incl. tax)",inr(c.m.gross)],["Company guarantee",$("cguar").value||"Yes / No"],["Acc Manager",session?session.call||"":""]])+
 para("Kindly share the confirmation number once processed.")+para("Regards,\n"+(session&&session.call?session.call+"\n":"")+siteName());
-$("occnote").textContent="Type the company address and GST number into the grid below. "+($("cguar").value?"":"Choose Yes or No for company guarantee. ")+(firm?"":"The company name is blank. ")+(mail?"":"The guest email is blank. Add it in step 1. ")+"Not in this email: "+count(Q.rooms,"room")+", "+planLabel(c.p)+". Add these if OCC needs them.";
+$("occnote").textContent="Sends to "+occTo()+". Type the company address and GST number into the grid below. "+($("cguar").value?"":"Choose Yes or No for company guarantee. ")+(firm?"":"The company name is blank. ")+(mail?"":"The guest email is blank. Add it in step 1. ");
 $("ok2").checked=false;$("done").textContent="";gates()}
 $("cguar").onchange=occ;
 $("cname").oninput=function(){if(!$("s4").classList.contains("locked"))occ()};
@@ -378,7 +380,7 @@ function copyRich(id){var el=$(id),sel=getSelection(),rg=document.createRange();
 document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var lbl=b.textContent;b.textContent=copyRich(b.dataset.copy)?"Copied":"Press Ctrl+C to copy";setTimeout(function(){b.textContent=lbl},1500)}});
 function mail(id,to){if(!copyRich(id)){alert("Copy did not work. Press Ctrl+C, then paste into your email.");return}location.href="mailto:"+encodeURIComponent(to).replace("%40","@")+"?subject="+encodeURIComponent($(id+"s").value)}
 $("qopen").onclick=function(){mail("qmail",$("gmail").value)};
-$("oopen").onclick=function(){mail("omail","occ@example.com")};
+$("oopen").onclick=function(){mail("omail",occTo())};
 $("copen").onclick=function(){mail("cmail",$("gmail").value)};
 var installEvent=null,installButton=$("installApp");window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();installEvent=e;installButton.hidden=false});installButton.onclick=async function(){if(!installEvent)return;installEvent.prompt();await installEvent.userChoice;installEvent=null;installButton.hidden=true};window.addEventListener("appinstalled",function(){installButton.hidden=true});if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(function(){});
 
