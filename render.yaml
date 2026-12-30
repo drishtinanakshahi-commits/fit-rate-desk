@@ -9,3 +9,5 @@ services:
     envVars:
       - key: ALLOWED_ORIGINS
         value: https://drishtinanakshahi-commits.github.io
+      - key: GST_API_KEY
+        sync: false
